@@ -965,7 +965,7 @@ Estado de los criterios de aceptación de la consigna (sección 4.4) y del MOMEN
   | [#164](https://github.com/carolabenvenuto-uces/planit/pull/164) | `fix/rc6-evidencias-fetch` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC6), merge 28/11 21:54 | No corresponde (Coordinadora) | No |
   | [#166](https://github.com/carolabenvenuto-uces/planit/pull/166) | `fix/rc4-changelog-pr-153` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC4), merge 28/11 22:07 | No corresponde (Coordinadora) | No |
   | [#168](https://github.com/carolabenvenuto-uces/planit/pull/168) | `fix/rc7-catalogo-fuente-unica` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC7), merge 28/11 22:33 | No corresponde (Coordinadora) | No |
-  | Pendiente – se completa al abrir la PR | `fix/rc2-reviews-ia` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC2) | No corresponde (Coordinadora) | No |
+  | [#170](https://github.com/carolabenvenuto-uces/planit/pull/170) | `fix/rc2-reviews-ia` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC2) | No corresponde (Coordinadora) | No |
 
   **Resultado:** 4 reviews técnicas con IA válidas sobre PRs de otros integrantes (1, 3, 6 y 7), más 3 re-reviews de seguimiento (2, 4 y 5). Son 7 reviews en total sobre las 2 PRs de otros integrantes que tuvo el parcial.
 - [x] Suite en verde en `develop` después de cada merge: 330 specs, 0 failures, exit 0 (reviews 2 y 5, y esta rama después del merge de la #149).
