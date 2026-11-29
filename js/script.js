@@ -147,6 +147,12 @@ function configurarEventos() {
     // componentes de UI del mockup, no de los 4 flujos (ver Issue #68).
     configurarComponentesBootstrap();
 
+    // Fachada del video de YouTube (Issue #156): tampoco depende de los modelos.
+    // Si js/utils/videoFachada.js no cargó, queda el enlace a YouTube del HTML.
+    if (typeof configurarFachadasVideo === "function") {
+        configurarFachadasVideo();
+    }
+
     const modelosFaltantes = obtenerModelosFaltantes();
     if (modelosFaltantes.length > 0) {
         renderAvisoGlobal(ui, "No se pudo iniciar PlanIT: faltan los modelos " +

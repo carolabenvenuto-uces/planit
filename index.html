@@ -274,15 +274,22 @@
                 <p class="text-muted small mb-3">
                     Descubrí cómo se vive la experiencia en directo: técnicas de modelado en torno artesanal, maridaje guiado y ambiente exclusivo.
                 </p>
-                <div class="ratio ratio-16x9">
-                    <iframe
-                        src="https://www.youtube-nocookie.com/embed/5vi0UQDYNCw"
-                        title="Visita al taller: La Cacharra Cerámica"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                        loading="lazy"
-                        allowfullscreen>
-                    </iframe>
+                <!-- Fachada del video (Issue #156): miniatura local + enlace a YouTube. Sin JS queda
+                     el enlace; con JS, js/utils/videoFachada.js lo cambia por un botón y crea el iframe
+                     de youtube-nocookie.com recién al hacer clic, así la carga de la página no pide
+                     recursos de YouTube ni genera cookies de terceros. -->
+                <div class="video-fachada" data-video-fachada
+                     data-video-id="5vi0UQDYNCw"
+                     data-video-titulo="Visita al taller: La Cacharra Cerámica">
+                    <a class="video-fachada__control" href="https://www.youtube.com/watch?v=5vi0UQDYNCw"
+                       target="_blank" rel="noopener noreferrer">
+                        <img class="video-fachada__miniatura" src="./assets/img/taller-video-miniatura.jpg"
+                             alt="" width="640" height="360" loading="lazy" decoding="async">
+                        <span class="video-fachada__icono" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="28" height="28" focusable="false"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg>
+                        </span>
+                        <span class="video-fachada__texto">Ver en YouTube<span class="sr-only">: Visita al taller: La Cacharra Cerámica (se abre en una pestaña nueva)</span></span>
+                    </a>
                 </div>
             </section>
 
@@ -476,6 +483,8 @@
             integrity="sha384-zYPBGXwO4633CABX/5Spf6emCKUJCfoOkhOMYyxMsatqQZPnDblmmOewfjsIVWCM"
             crossorigin="anonymous" defer></script>
     <script src="js/charts/graficoService.js" defer></script>
+    <!-- Fachada del video de YouTube (Issue #156): crea el iframe recién al hacer clic -->
+    <script src="js/utils/videoFachada.js" defer></script>
     <!-- Controlador de UI y eventos: siempre al final -->
     <script src="js/script.js" defer></script>
 
