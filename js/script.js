@@ -13,6 +13,8 @@
  *
  * Renderizado 100% dinámico (RC9, RC10, RC11): index.html solo aporta los puntos
  * de montaje vacíos (#desglose-presupuesto, #contenedor-catalogo, #lista-invitados).
+ * #desglose-presupuesto trae solo una fila .fila-reserva sin datos que reserva el alto
+ * de la tabla para evitar el CLS (#150); renderFilasPresupuesto() la reemplaza.
  * Las filas de presupuesto, las tarjetas del catálogo y las filas de invitados se
  * construyen acá con createElement/textContent a partir de las instancias de
  * Presupuesto/ItemContratado, CatalogoProveedores/Proveedor y ListaInvitados/Invitado.

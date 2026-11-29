@@ -368,6 +368,17 @@ describe("Flujo 2: Calcular presupuesto", function () {
         expect(ui.alertaPresupuesto.textContent).toContain("dentro del presupuesto");
     });
 
+    it("debería reemplazar la fila de reserva de index.html (#150) por las filas del modelo", function () {
+        // Como en index.html: el <tbody> llega solo con la fila que reserva el alto (CLS).
+        ui.cuerpoPresupuesto.innerHTML = '<tr class="fila-reserva" aria-hidden="true"><td colspan="6"></td></tr>';
+
+        recalcularPresupuesto(ui);
+
+        expect(ui.cuerpoPresupuesto.querySelector(".fila-reserva")).toBeNull();
+        expect(ui.cuerpoPresupuesto.querySelectorAll("tr[data-item]").length).toBe(5);
+        expect(ui.totalPresupuesto.textContent).toBe("$580.000");
+    });
+
     it("debería aplicar un descuento del 10% sobre el total", function () {
         tocarYValidar(ui.descuentoPresupuesto, "10");
 
