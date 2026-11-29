@@ -19,6 +19,7 @@
 - [fix/rc6-evidencias-fetch] fix/rc6-evidencias-fetch: fix(docs): evidencia del fetch en carpeta evidencias (RC6) PR: [#164](https://github.com/carolabenvenuto-uces/planit/pull/164) | Issue: [#163](https://github.com/carolabenvenuto-uces/planit/issues/163) - @ValeriaMSilva (Coordinadora/DevOps)
 - [fix/rc4-changelog-pr-153] fix/rc4-changelog-pr-153: fix(changelog): titulo exacto de la #153 (RC4) PR: [#166](https://github.com/carolabenvenuto-uces/planit/pull/166) | Issue: [#165](https://github.com/carolabenvenuto-uces/planit/issues/165) - @ValeriaMSilva (Coordinadora/DevOps)
 - [fix/rc7-catalogo-fuente-unica] fix/rc7-catalogo-fuente-unica: fix(catalogo): fuente unica de datos desde el JSON (RC7, #151) PR: [#168](https://github.com/carolabenvenuto-uces/planit/pull/168) | Issue: [#167](https://github.com/carolabenvenuto-uces/planit/issues/167) | Issue: [#151](https://github.com/carolabenvenuto-uces/planit/issues/151) - @ValeriaMSilva (Coordinadora/DevOps)
+- [fix/rc2-reviews-ia] fix/rc2-reviews-ia: fix(coord): reviews tecnicas con IA y checklist justificado (RC2) PR: [#170](https://github.com/carolabenvenuto-uces/planit/pull/170) | Issue: [#169](https://github.com/carolabenvenuto-uces/planit/issues/169) - @ValeriaMSilva (Coordinadora/DevOps)
 
 ## [Release Actividad Obligatoria N°4] - 2026-11-23
 

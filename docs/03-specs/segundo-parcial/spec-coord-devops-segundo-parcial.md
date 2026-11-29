@@ -775,7 +775,106 @@ Para cada PR: qué se validó, qué Request Changes se cargaron y en qué archiv
 
 La PR del rol Tester (de quien suscribe) la revisó @carolabenvenuto-uces el 27/11 a las 20:27 con **Cambios requeridos** ([enlace](https://github.com/carolabenvenuto-uces/planit/pull/152#pullrequestreview-6094252589)): falta la entrada en `changelog.md`, los dos `testing-doc.md` sin actualizar, MOMENTO 2 incompleto, MOMENTO 1 modificado después de los tests (`7ece489`), issues faltantes y veredicto de Best Practices contradictorio con el umbral ≥ 95. **Resolución:** los 6 bloqueantes se resolvieron en `3bf2814` y `9ad139d` (27/11 22:21: MOMENTO 1 restaurado, cierre del MOMENTO 2, veredictos del TC12 y el TC13, `testing-doc.md` y `changelog.md`). @carolabenvenuto-uces la re-revisó y la aprobó después de los cambios (27/11 22:30, [enlace](https://github.com/carolabenvenuto-uces/planit/pull/152#pullrequestreview-6094906308)), y se mergeó en `develop` el 27/11 a las 22:31 (`2fc4bcc`).
 
-**Total:** 5 reviews con IA sobre 2 PRs de otros roles (#147 y #149), con 3 rondas de Request Changes (B1 en la #147; B1-B5 y B6 en la #149), todas resueltas antes del merge. Reviews con IA sobre la #152 y la #153 (para llegar al mínimo de 4 PRs de la rúbrica): Pendiente – se completa al abrir la release.
+**Total de la Fase 1:** 5 reviews con IA sobre 2 PRs de otros roles (#147 y #149), con 3 rondas de Request Changes (B1 en la #147; B1-B5 y B6 en la #149), todas resueltas antes del merge. En la Fase 2 se sumaron las reviews 6 y 7 (sección 2.3, RC2). La #152 y la #153 son de la Coordinadora y no se autorrevisan (sección 5, justificación del criterio de reviews).
+
+#### 2.3. Reviews técnicas de la Fase 2 (RC2, issue [#169](https://github.com/carolabenvenuto-uces/planit/issues/169))
+
+El docente marcó en la PR [#158](https://github.com/carolabenvenuto-uces/planit/pull/158) (RC2) que la evidencia no permitía contar cuatro reviews técnicas con IA válidas, y pidió hallazgos con archivo, línea, severidad, sugerencia y decisión, sin contar autorreviews ni aprobaciones sin análisis. Se hicieron dos reviews nuevas, completas e independientes de las rondas anteriores, sobre el **diff final mergeado** de las únicas dos PRs de otros integrantes del parcial (ver la tabla de la sección 5). Esta vez los hallazgos se cargaron como **comentarios inline** sobre las líneas del diff, lo que resuelve también el obstáculo 6.
+
+##### Prompt exacto (28/11/2026)
+
+El mismo prompt se usó para las dos reviews:
+
+```text
+Estoy en la rama fix/rc2-reviews-ia, creada desde release/segundo-parcial. Tengo que resolver RC2 del docente en la PR #158 (issue #169):
+"RC2 — reviews tecnicas: la documentacion exige cuatro reviews tecnicas de PRs de otros integrantes. La evidencia actual no permite contar cuatro reviews IA validas; completar la evidencia o ajustar el checklist con una justificacion verificable."
+Comentario general del docente: "Incorporar las reviews tecnicas faltantes con evidencia real de IA, hallazgos, archivo/linea, severidad, sugerencia y decision. No contar autorreviews ni aprobaciones sin analisis."
+
+Voy a hacer las dos cosas: completar la evidencia con 2 reviews nuevas y ajustar el checklist con una justificacion verificable.
+
+REGLAS
+- NO hagas ninguna operacion de git que escriba. NO publiques nada en GitHub: los comentarios los publico yo.
+- La API publica de GitHub puede estar limitada por rate limit. Si falla, usa git: `git fetch origin "+refs/pull/*/head:refs/remotes/origin/pr/*"` (si se puede) o `git log --merges --format="%h %ad %s" --date=iso origin/develop origin/master origin/release/segundo-parcial` y, para cada merge "Merge pull request #X", `git log <merge>^1..<merge>^2 --format="%an %ae %s"` para saber el autor real de los commits.
+
+PASO 1 - Relevamiento
+1. Lista las PRs del repo creadas desde el 23/11/2026 con numero, titulo, autor (por los commits), rama origen, rama destino y fecha.
+2. Marca las de otros integrantes (Carola Benvenuto / carolabenvenuto-uces y Facundo Guiraldes / FacundoGuiraldes). Excluye #147 y #149, que ya tienen review IA valida.
+3. Elegi las 2 PRs de otros integrantes con mas contenido tecnico o documental para revisar (no triviales) y explica por que.
+
+PASO 2 - Review tecnica con IA de cada una de las 2 PRs
+Para cada PR:
+1. Lee el diff completo (archivo por archivo) y el contexto necesario (specs del rol, consigna de esa actividad si esta en el repo).
+2. Si toca codigo, corre npm test sobre el estado de esa PR (en una copia temporal fuera del repo si hace falta) y verifica lo que puedas empiricamente.
+3. Arma una tabla de hallazgos: # | Archivo | Linea (numero de linea en el archivo NUEVO del diff, para poder comentar inline) | Severidad (Critica/Alta/Media/Baja) | Hallazgo | Sugerencia | Decision (bloqueante / no bloqueante / OK).
+4. Arma el texto de cada comentario inline, listo para pegar, con este formato:
+   **[Severidad] Hallazgo:** ...
+   **Sugerencia:** ...
+   **Decision:** ...
+   (Review tecnica asistida por IA - Claude Code)
+5. Arma el texto del resumen de la review (para el cuadro de "Submit review"): que se valido, cantidad de hallazgos por severidad y decision final.
+Guarda todo en C:\Users\valer\OneDrive\Escritorio\rc2-reviews.md, separado por PR, con instrucciones claras de donde pegar cada comentario (archivo y linea).
+
+PASO 3 - Spec de coordinacion (docs/03-specs/segundo-parcial/spec-coord-devops-segundo-parcial.md)
+1. En el MOMENTO 2, en la seccion de code reviews, agrega las 2 reviews nuevas con el mismo formato que las de #147 y #149: prompt exacto usado (este mensaje, en bloque de codigo), archivos del diff usados como contexto, tabla de hallazgos (archivo/linea/severidad/sugerencia/decision) y "Link a la review: [COMPLETAR link]" (lo completo despues de publicarla).
+2. Ajusta el item del checklist sobre "minimo de PRs revisados con IA" con una justificacion verificable: tabla de TODAS las PRs del Segundo Parcial con autor y si tienen review IA; aclara que las unicas PRs de feature de otros integrantes fueron #147 y #149 (revisadas con IA en 2 y 3 rondas), que #152 y #153 son de la coordinadora (no autorrevisables) y que se completaron las 4 con las 2 reviews nuevas de la Fase 2. Cada afirmacion con link.
+3. No toques el MOMENTO 1.
+
+PASO 4 - Entregame
+- El relevamiento del PASO 1.
+- Ruta del archivo rc2-reviews.md y cuantos comentarios inline hay por PR.
+- git diff --stat, el comando git add y un parrafo para la descripcion de la PR que resuelve RC2.
+```
+
+**Seguimiento (decisión de la Coordinadora sobre el PASO 1).** El relevamiento mostró que, desde el 23/11, las únicas PRs con commits de otros integrantes son la #147 y la #149. La [#115](https://github.com/carolabenvenuto-uces/planit/pull/115) la abrió @FacundoGuiraldes, pero es la release de la AO4 y sus commits del 23/11 en adelante son todos de @ValeriaMSilva, así que revisarla sería una autorreview. La IA lo planteó como una decisión de la Coordinadora, y la opción elegida fue: *"New reviews on #147/#149 (Recommended)"*, es decir, una review técnica nueva y completa de cada PR sobre su diff final mergeado, con comentarios inline.
+
+##### Review 6 — PR #147, review técnica de la Fase 2 (28/11/2026)
+
+- **Diff revisado:** `fe2a056...d891316` (diff final mergeado en `6aae3d8`).
+- **Archivos del diff (12, +634/-30):** `js/api/apiService.js`, `js/script.js`, `js/test/test-runner.html`, `js/test/script.spec.js`, `index.html`, `api/proveedores.json`, `changelog.md`, `docs/03-specs/segundo-parcial/spec-dev-async-fetch.md`, `evidencia-fetch-catalogo.png` y las 3 imágenes `catalogo-*-450w.jpg`.
+- **Contexto de otros roles:** `js/models/Validador.js`, `js/models/Proveedor.js`, `js/models/CatalogoProveedores.js`, `js/test/api.spec.js` (en `release/segundo-parcial`) y el estado del catálogo después de la [#168](https://github.com/carolabenvenuto-uces/planit/pull/168) (RC7).
+- **Qué se validó:** `npm test` sobre el árbol exacto de la PR (`git archive`, copia temporal fuera del repo): **330 specs, 0 failures, exit 0**. `ApiService` se ejecutó en Node con un `fetch` simulado (cancelación del llamador, timeout, HTTP 500). En el navegador, con Playwright y el sitio servido por HTTP bajo `/planit/`, se revisaron el resumen por categoría y una descripción con `<` y `>` sueltos servida por la API.
+
+| # | Archivo | Línea | Severidad | Hallazgo | Sugerencia | Decisión |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `js/api/apiService.js` | 28 | Media | Una cancelación del llamador (`opciones.signal`) se reintenta (2 llamadas) y se convierte en un `Error` genérico ("Error de red…"), así que se pierde `AbortError`. | No reintentar si `signal.aborted`; conservar el error original (`cause` o `name`). | No bloqueante |
+| 2 | `js/api/apiService.js` | 23 | Baja | El timeout se informa como "This operation was aborted" (10.020 ms medidos) y no se distingue de una cancelación. | `abort(new DOMException("Tiempo de espera agotado (5 s)", "TimeoutError"))`. | No bloqueante |
+| 3 | `js/api/apiService.js` | 36 | Baja | Mensaje HTTP en inglés, mezclado con mensajes en español. | Unificarlo en español y ajustar la regex de `js/test/api.spec.js:217` con el rol Tester. | No bloqueante |
+| 4 | `js/api/apiService.js` | 97 | Media | `sanitizarTexto` borra texto legítimo: "…grupos <50 personas y eventos >3 horas." se muestra como "…grupos 3 horas." (verificado en el navegador). | Limitar la regex a etiquetas reales y agregar un spec con `<` y `>` sueltos. | No bloqueante |
+| 5 | `js/api/apiService.js` | 152 | Baja | `precioPromedio` no lo usa nadie (la #149 usa solo `cantidad`). | Quitarlo o usarlo, y actualizar el spec. | No bloqueante |
+| 6 | `js/script.js` | 1087 | Baja | El resumen muestra "$3.500 – $3.500" cuando hay un solo proveedor. | Si mínimo y máximo son iguales, mostrar un solo precio. | No bloqueante |
+| 7 | `js/script.js` | 957 | Baja | Estilo inline `minHeight: 420px` en el controlador. | Moverlo a una clase de `css/`. | No bloqueante |
+| 8 | `js/test/test-runner.html` | 138 | Baja | El fixture es una copia literal de `api/proveedores.json` y ningún test controla que sigan iguales; sigue así después de RC7. | Servir el archivo real con `page.route` en `run-jasmine.js`, o comparar los dos (rol Tester). | No bloqueante |
+| 9 | `js/api/apiService.js` | 36 | OK | `response.ok` verificado; HTTP 500 sin reintento (1 llamada); red, HTTP y JSON separados. | — | OK |
+| 10 | `js/test/script.spec.js` | 284 | OK | `beforeEach` async que espera `construirCatalogo`; 330/0, exit 0. | — | OK |
+
+**Totales:** 0 Críticas, 0 Altas, 2 Medias, 6 Bajas y 2 OK, en 10 comentarios inline. **Decisión:** sin bloqueantes. Las Medias y las Bajas quedan registradas como mejoras en esta review; no se crearon issues nuevas.
+
+Link a la review: [PR #147 — review 6](https://github.com/carolabenvenuto-uces/planit/pull/147#pullrequestreview-6102949842)
+
+##### Review 7 — PR #149, review técnica de la Fase 2 (28/11/2026)
+
+- **Diff revisado:** `6aae3d8...eb42cd8` (diff final mergeado en `c8d7338`).
+- **Archivos del diff (9, +394/-1):** `js/charts/graficoService.js`, `js/script.js`, `index.html`, `js/test/test-runner.html`, `changelog.md`, `docs/03-specs/segundo-parcial/spec-dev-libreria-externa.md`, `docs/06-librerias/libreria-doc.md` y las 2 capturas de `docs/06-librerias/screenshots/`.
+- **Contexto de otros roles:** `js/api/apiService.js` (`resumirCatalogo()`), `js/models/Presupuesto.js` y `dist/chart.umd.js` de Chart.js 4.4.7.
+- **Qué se validó:**
+  - `npm test` sobre el árbol exacto de la PR: **330 specs, 0 failures, exit 0**.
+  - SRI: el sha384 se recalculó con `openssl` sobre `dist/chart.umd.js` de Chart.js 4.4.7 y coincide con el `integrity` de `index.html:476`.
+  - Con Playwright: al tipear 6 teclas en el buscador se crean 6 instancias nuevas de Chart (id 1 → 7), los datos de los gráficos son `[1,1,1]` en el catálogo y los subtotales del modelo en la dona, y un `window.Chart` que lanza deja `localStorage` sin cambios. La prueba de control, con Chart.js normal, sí lo cambia.
+
+| # | Archivo | Línea | Severidad | Hallazgo | Sugerencia | Decisión |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `js/script.js` | 833 | Media | El gráfico se actualiza antes de `persistirEvento` (línea 834): si `new Chart` lanza, el evento no se guarda (verificado). | `try/catch` en `GraficoService.renderizar`, o persistir antes de graficar. | No bloqueante |
+| 2 | `docs/06-librerias/libreria-doc.md` | 70 | Baja | Afirma que `renderizar()` "devuelve null sin lanzar" y que la persistencia sigue funcionando, lo que solo vale si `Chart` no cargó. | Ajustar el texto al corregir el hallazgo 1. | No bloqueante |
+| 3 | `js/charts/graficoService.js` | 18 | Media | Recrea el gráfico en cada tecla: 6 teclas son 6 instancias nuevas, y la animación se repite. | `existente.data = config.data; existente.update()` si el tipo no cambia. | No bloqueante |
+| 4 | `js/charts/graficoService.js` | 19 | Baja | Registro por `canvas.id`: dos canvas sin `id` se pisarían entre sí. | `Chart.getChart(canvas)` o un `WeakMap`. | No bloqueante |
+| 5 | `js/script.js` | 1195 | Baja | El gráfico del catálogo muestra `[1,1,1]`: solo `cantidad`. | Graficar el rango de precio o `precioPromedio`. | No bloqueante |
+| 6 | `index.html` | 161 | Baja | Altos inline (`220px` en la línea 161 y `180px` en la 248). | Clases en `css/styles.css`. | No bloqueante |
+| 7 | `index.html` | 476 | OK | El SRI coincide con el archivo del paquete; versión fija, `crossorigin`, `defer` y orden de carga correctos. | — | OK |
+| 8 | `js/charts/graficoService.js` | 16 | OK | Sin Chart.js devuelve `null` y la app sigue; la dona coincide con `resultado.subtotales`; 330/0. | — | OK |
+
+**Totales:** 0 Críticas, 0 Altas, 2 Medias, 4 Bajas y 2 OK, en 8 comentarios inline. **Decisión:** sin bloqueantes. Las Medias y las Bajas quedan registradas como mejoras en esta review; no se crearon issues nuevas. El registro por `canvas.id` (hallazgo 4) ya estaba registrado en la issue [#154](https://github.com/carolabenvenuto-uces/planit/issues/154).
+
+Link a la review: [PR #149 — review 7](https://github.com/carolabenvenuto-uces/planit/pull/149#pullrequestreview-6102973493)
 
 ---
 
@@ -823,7 +922,7 @@ Tabla con cada Request Change, su issue, prioridad, rol asignado, rama/PR de cor
 3. **El test runner dependía de los CDN y de la red.** Con `file://`, el `fetch` de la #147 dejaba `npm test` en exit 1 (B1 de la #147, resuelto con un stub de `fetch` en `test-runner.html`). Con Chart.js bloqueado, el runner daba 330/0 pero exit 1 por un `console.error` del navegador (punto de coordinación de la #149). **Resolución:** el rol Tester incorporó copias locales con hash verificado en `js/test/vendor/` (PR #152).
 4. **El primer informe de la #147 no tenía el formato pedido.** La IA devolvió un resumen y no el informe completo para publicar. **Resolución:** se pidió reescribirlo con la estructura exacta de la review de la #104 (prompts de seguimiento en la sección 2.1). A partir de la #149, el prompt ya incluye la estructura del informe.
 5. **Permisos de owner.** El repositorio es de la cuenta personal de @carolabenvenuto-uces: el cambio de rama de GitHub Pages y el tablero de GitHub Projects dependen de ella (sección 5 del MOMENTO 1). Tablero: ["PlanIT - Segundo Parcial"](https://github.com/users/carolabenvenuto-uces/projects/3). Cambio de Pages a `release/segundo-parcial`: Pendiente – se completa al abrir la release.
-6. **Request Changes sin comentarios inline.** El plan (sección 4) y la rúbrica piden cargar los Request Changes como comentarios inline en el diff, pero se publicaron en el cuerpo de la review citando archivo y línea; la API de GitHub devuelve 0 comentarios de review en #147 y #149. Comentarios inline sobre las líneas citadas en la sección 2.2: Pendiente – se completa al abrir la release.
+6. **Request Changes sin comentarios inline.** El plan (sección 4) y la rúbrica piden cargar los Request Changes como comentarios inline en el diff, pero se publicaron en el cuerpo de la review citando archivo y línea; la API de GitHub devuelve 0 comentarios de review en #147 y #149. **Resolución (Fase 2, RC2):** las reviews 6 y 7 (sección 2.3) se publicaron como comentarios inline sobre las líneas del diff: 10 en la #147 y 8 en la #149.
 7. **Integración comprimida al final del plazo.** La #149 se mergeó el 27/11 a las 19:42, después de tres rondas de review, y la #152 recibió Cambios requeridos a las 20:27 del día de la entrega. **Resolución:** las rondas de review de la #149 se hicieron el mismo día (07:21, 17:36 y 19:01) y se priorizaron los entregables obligatorios de la consigna. La #152 resolvió los 6 bloqueantes en `3bf2814` y `9ad139d` (22:21), @carolabenvenuto-uces la aprobó a las 22:30 y se mergeó a las 22:31 (`2fc4bcc`).
 8. **Issues verificadas pero abiertas.** [#141](https://github.com/carolabenvenuto-uces/planit/issues/141), [#143](https://github.com/carolabenvenuto-uces/planit/issues/143) y [#144](https://github.com/carolabenvenuto-uces/planit/issues/144) se resolvieron en la #147 (`80bfb5c`) y la review de la #147 lo verificó, pero quedaron abiertas porque la PR no las cerraba con `Closes`. **Resolución:** se cerraron el 27/11 (20:47) como verificadas en el TC12.
 
@@ -842,7 +941,33 @@ Estado de los criterios de aceptación de la consigna (sección 4.4) y del MOMEN
 - [x] PR #149 revisada con IA, actualizada con `develop` y mergeada en 2.° lugar (27/11 19:42).
 - [x] PR #152 (Tester) revisada por otro integrante y mergeada en 3.er lugar: aprobada por @carolabenvenuto-uces (27/11 22:30) y mergeada el 27/11 a las 22:31 (`2fc4bcc`).
 - [ ] PR de coordinación revisada por otro integrante y mergeada en 4.° lugar.
-- [ ] Mínimo de 4 PRs revisadas con IA y Request Changes inline en el diff. Hoy: 5 reviews con IA sobre 2 PRs (#147 y #149), con los Request Changes en el cuerpo de la review (ver obstáculo 6).
+- [x] Mínimo de 4 reviews técnicas con IA sobre PRs de otros integrantes, con hallazgos inline en el diff. **Criterio ajustado en la Fase 2 (RC2, [#169](https://github.com/carolabenvenuto-uces/planit/issues/169)):** el MOMENTO 1 decía "4 PRs revisadas con IA", pero en el Segundo Parcial solo hubo 2 PRs de otros integrantes. Por eso se cuentan **4 reviews técnicas completas** sobre esas 2 PRs, sin autorreviews ni aprobaciones sin análisis (justificación y tabla abajo).
+
+  **Justificación verificable:**
+
+  - **Las únicas PRs de feature de otros integrantes son la [#147](https://github.com/carolabenvenuto-uces/planit/pull/147) y la [#149](https://github.com/carolabenvenuto-uces/planit/pull/149).** Los commits de cada PR (`git log origin/pr/<n>` y la API `pulls/<n>/commits`) muestran 14 commits de @carolabenvenuto-uces en la #147 y 5 de @FacundoGuiraldes en la #149. Todas las demás PRs del parcial tienen solo commits de @ValeriaMSilva.
+  - **La [#147](https://github.com/carolabenvenuto-uces/planit/pull/147) tuvo 2 rondas de review con IA**, la [review 1](https://github.com/carolabenvenuto-uces/planit/pull/147#pullrequestreview-6067377822) y la [review 2](https://github.com/carolabenvenuto-uces/planit/pull/147#pullrequestreview-6076500591). **La [#149](https://github.com/carolabenvenuto-uces/planit/pull/149) tuvo 3**: la [review 3](https://github.com/carolabenvenuto-uces/planit/pull/149#pullrequestreview-6086662536), la [review 4](https://github.com/carolabenvenuto-uces/planit/pull/149#pullrequestreview-6093130376) y la [review 5](https://github.com/carolabenvenuto-uces/planit/pull/149#pullrequestreview-6093745381). Los prompts están en la sección 2.1 y los resúmenes en la 2.2.
+  - **La [#152](https://github.com/carolabenvenuto-uces/planit/pull/152) y la [#153](https://github.com/carolabenvenuto-uces/planit/pull/153) son de la Coordinadora** (rol Tester QA/JS y rol Coordinación), así que no se autorrevisan. Las revisó otro integrante: @carolabenvenuto-uces, con [Cambios requeridos](https://github.com/carolabenvenuto-uces/planit/pull/152#pullrequestreview-6094252589) y la [aprobación](https://github.com/carolabenvenuto-uces/planit/pull/152#pullrequestreview-6094906308) de la #152, y Cambios requeridos en la #153 (27/11 22:44; sección 1).
+  - **La [#115](https://github.com/carolabenvenuto-uces/planit/pull/115) no se cuenta.** La abrió @FacundoGuiraldes, pero es la release de la AO4 (`release/cuarta-entrega` → `master`) y sus commits del 23/11 en adelante son de @ValeriaMSilva (RC de la AO4): revisarla sería una autorreview, y de otra actividad.
+  - **Las 4 reviews que se cuentan** son las revisiones técnicas completas, con hallazgos, archivo y línea, severidad, sugerencia y decisión: la [review 1](https://github.com/carolabenvenuto-uces/planit/pull/147#pullrequestreview-6067377822) (#147) y la [review 3](https://github.com/carolabenvenuto-uces/planit/pull/149#pullrequestreview-6086662536) (#149) de la Fase 1, y las **reviews 6 (#147) y 7 (#149) de la Fase 2** (sección 2.3), que agregan 10 y 8 comentarios inline. Las reviews 2, 4 y 5 son re-reviews de verificación de bloqueantes y aprobaciones, así que no se suman al mínimo.
+
+  **Todas las PRs del Segundo Parcial** (fechas de creación y merge en hora de Argentina, tomadas de la API de GitHub; autor por commits):
+
+  | PR | Rama → destino | Autor/a (por commits) | Tipo | Review técnica con IA | ¿Cuenta para el mínimo? |
+  | --- | --- | --- | --- | --- | --- |
+  | [#147](https://github.com/carolabenvenuto-uces/planit/pull/147) | `feature/dev-async-fetch-api` → `develop` | @carolabenvenuto-uces | Feature (Dev Async), merge 26/11 12:12 | Sí: [review 1](https://github.com/carolabenvenuto-uces/planit/pull/147#pullrequestreview-6067377822), [review 2](https://github.com/carolabenvenuto-uces/planit/pull/147#pullrequestreview-6076500591) y [review 6](https://github.com/carolabenvenuto-uces/planit/pull/147#pullrequestreview-6102949842) | Sí: reviews 1 y 6 |
+  | [#149](https://github.com/carolabenvenuto-uces/planit/pull/149) | `feature/dev-libreria-externa-chartjs` → `develop` | @FacundoGuiraldes | Feature (Librerías Externas), merge 27/11 19:42 | Sí: [review 3](https://github.com/carolabenvenuto-uces/planit/pull/149#pullrequestreview-6086662536), [review 4](https://github.com/carolabenvenuto-uces/planit/pull/149#pullrequestreview-6093130376), [review 5](https://github.com/carolabenvenuto-uces/planit/pull/149#pullrequestreview-6093745381) y [review 7](https://github.com/carolabenvenuto-uces/planit/pull/149#pullrequestreview-6102973493) | Sí: reviews 3 y 7 |
+  | [#152](https://github.com/carolabenvenuto-uces/planit/pull/152) | `feature/tester-qa-js-testing-suite` → `develop` | @ValeriaMSilva | Feature (Tester QA/JS), merge 27/11 22:31 | No corresponde: la autora es la Coordinadora. Revisión cruzada de @carolabenvenuto-uces ([RC](https://github.com/carolabenvenuto-uces/planit/pull/152#pullrequestreview-6094252589), [aprobación](https://github.com/carolabenvenuto-uces/planit/pull/152#pullrequestreview-6094906308)) | No (autorreview) |
+  | [#153](https://github.com/carolabenvenuto-uces/planit/pull/153) | `feature/coord-devops-segundo-parcial` → `develop` | @ValeriaMSilva | Feature (Coordinación), merge 27/11 22:53 (`10f5e3e`) | No corresponde: la autora es la Coordinadora. Revisión de @carolabenvenuto-uces (Cambios requeridos, 27/11 22:44) | No (autorreview) |
+  | [#158](https://github.com/carolabenvenuto-uces/planit/pull/158) | `release/segundo-parcial` → `master` | @ValeriaMSilva (integra las anteriores) | Release | Revisión docente | No |
+  | [#160](https://github.com/carolabenvenuto-uces/planit/pull/160) | `fix/rc1-rc3-changelog-pr-152` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC1, RC3), merge 28/11 21:20 | No corresponde (Coordinadora) | No |
+  | [#162](https://github.com/carolabenvenuto-uces/planit/pull/162) | `fix/rc5-assets-img` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC5), merge 28/11 21:41 | No corresponde (Coordinadora) | No |
+  | [#164](https://github.com/carolabenvenuto-uces/planit/pull/164) | `fix/rc6-evidencias-fetch` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC6), merge 28/11 21:54 | No corresponde (Coordinadora) | No |
+  | [#166](https://github.com/carolabenvenuto-uces/planit/pull/166) | `fix/rc4-changelog-pr-153` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC4), merge 28/11 22:07 | No corresponde (Coordinadora) | No |
+  | [#168](https://github.com/carolabenvenuto-uces/planit/pull/168) | `fix/rc7-catalogo-fuente-unica` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC7), merge 28/11 22:33 | No corresponde (Coordinadora) | No |
+  | [#170](https://github.com/carolabenvenuto-uces/planit/pull/170) | `fix/rc2-reviews-ia` → `release/segundo-parcial` | @ValeriaMSilva | Fix Fase 2 (RC2) | No corresponde (Coordinadora) | No |
+
+  **Resultado:** 4 reviews técnicas con IA válidas sobre PRs de otros integrantes (1, 3, 6 y 7), más 3 re-reviews de seguimiento (2, 4 y 5). Son 7 reviews en total sobre las 2 PRs de otros integrantes que tuvo el parcial.
 - [x] Suite en verde en `develop` después de cada merge: 330 specs, 0 failures, exit 0 (reviews 2 y 5, y esta rama después del merge de la #149).
 - [ ] Issues del parcial administradas en el tablero ["PlanIT - Segundo Parcial"](https://github.com/users/carolabenvenuto-uces/projects/3).
 - [x] `changelog.md` con la contribución de cada integrante y los links a PRs e issues (entradas de #147, #149, #152 y esta PR).
