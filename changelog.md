@@ -22,6 +22,7 @@
 - [fix/rc2-reviews-ia] fix/rc2-reviews-ia: fix(coord): reviews tecnicas con IA y checklist justificado (RC2) PR: [#170](https://github.com/carolabenvenuto-uces/planit/pull/170) | Issue: [#169](https://github.com/carolabenvenuto-uces/planit/issues/169) - @ValeriaMSilva (Coordinadora/DevOps)
 - [fix/rc11-mockup-grafico-presupuesto] fix/rc11-mockup-grafico-presupuesto: fix(docs): mockup con el grafico de presupuesto (RC11) PR: [#173](https://github.com/carolabenvenuto-uces/planit/pull/173) | Issue: [#172](https://github.com/carolabenvenuto-uces/planit/issues/172) - @ValeriaMSilva (Coordinadora/DevOps)
 - [fix/coord-rc10-156-youtube-fachada] fix/coord-rc10-156-youtube-fachada: fix(video): fachada del video de YouTube sin cookies de terceros (RC10, #156) PR: [#175](https://github.com/carolabenvenuto-uces/planit/pull/175) | Issue: [#156](https://github.com/carolabenvenuto-uces/planit/issues/156) | Issue: [#174](https://github.com/carolabenvenuto-uces/planit/issues/174) - @ValeriaMSilva (Coordinadora/DevOps)
+- [fix/coord-rc10-142-favicon] fix/coord-rc10-142-favicon: fix(html): favicon propio sin 404 (RC10, #142) PR: [#176](https://github.com/carolabenvenuto-uces/planit/pull/176) | Issue: [#142](https://github.com/carolabenvenuto-uces/planit/issues/142) | Issue: [#174](https://github.com/carolabenvenuto-uces/planit/issues/174) - @ValeriaMSilva (Coordinadora/DevOps)
 
 ## [Release Actividad Obligatoria N°4] - 2026-11-23
 
