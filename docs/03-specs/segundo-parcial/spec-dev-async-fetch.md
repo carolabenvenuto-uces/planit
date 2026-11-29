@@ -187,7 +187,7 @@ Tareas:
 - **Estabilidad visual.** El estado de carga reserva una altura mínima (`minHeight` de 420 px) para reducir el salto de layout (CLS) en la auditoría Lighthouse post-fetch.
 - **Estados de carga en el controlador.** El ejemplo de la consigna ubica `showLoading`, `hideLoading` y `showError` dentro de `ApiService`. En PlanIT esos estados se manejan en `js/script.js` para que el servicio no dependa del DOM, siguiendo la pauta de la consigna de "mantener separación de responsabilidades (fetch en módulo dedicado)".
 
-**Resultado:** test runner con **330 specs, 0 failures**. Con Live Server, el catálogo se carga desde `api/proveedores.json` y muestra el resumen y las 3 tarjetas ([captura](evidencia-fetch-catalogo.png)). Al abrir con `file://`, el `fetch` falla y se usa el fallback con el aviso y el botón Reintentar, como se anticipó en la sección 2.
+**Resultado:** test runner con **330 specs, 0 failures**. Con Live Server, el catálogo se carga desde `api/proveedores.json` y muestra el resumen y las 3 tarjetas ([captura](evidencias/evidencia-fetch-catalogo.png)). Al abrir con `file://`, el `fetch` falla y se usa el fallback con el aviso y el botón Reintentar, como se anticipó en la sección 2.
 
 **Ajustes manuales derivados de la review de la Coordinadora (PR #147):**
 
