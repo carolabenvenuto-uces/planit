@@ -15,6 +15,7 @@
 - [<rama>] <rama>: <titulo exacto de la PR> PR: [#<PR>](https://github.com/carolabenvenuto-uces/planit/pull/<PR>) | Issue: [#<issue>](https://github.com/carolabenvenuto-uces/planit/issues/<issue>) - @<usuario> (<rol>)
 -->
 - [fix/rc1-rc3-changelog-pr-152] fix/rc1-rc3-changelog-pr-152: fix(changelog): titulo exacto de la #152 (RC1, RC3) PR: [#160](https://github.com/carolabenvenuto-uces/planit/pull/160) | Issue: [#159](https://github.com/carolabenvenuto-uces/planit/issues/159) - @ValeriaMSilva (Coordinadora/DevOps)
+- [fix/rc5-assets-img] fix/rc5-assets-img: fix(assets): imagenes de produccion en assets/img (RC5) PR: [#162](https://github.com/carolabenvenuto-uces/planit/pull/162) | Issue: [#161](https://github.com/carolabenvenuto-uces/planit/issues/161) - @ValeriaMSilva (Coordinadora/DevOps)
 
 ## [Release Actividad Obligatoria N°4] - 2026-11-23
 

@@ -219,7 +219,7 @@ Issues reportadas por la Tester QA/JS a partir del Lighthouse baseline (Test Cas
 
 | Issue | Hallazgo | Resolución |
 | --- | --- | --- |
-| [#143](https://github.com/carolabenvenuto-uces/planit/issues/143) | Imágenes del catálogo de 1344×655 px (145–194 KiB) mostradas a 216×105 px. | Versiones de 450×219 px en JPEG calidad 75 (`catalogo-*-450w.jpg`, 20–25 KiB cada una, unos 430 KiB menos en total), referenciadas desde `api/proveedores.json` y desde el fallback, con `width`/`height` reales y `loading="lazy"`. Los originales del mockup no se modificaron. |
+| [#143](https://github.com/carolabenvenuto-uces/planit/issues/143) | Imágenes del catálogo de 1344×655 px (145–194 KiB) mostradas a 216×105 px. | Versiones de 450×219 px en JPEG calidad 75 (`catalogo-*-450w.jpg`, 20–25 KiB cada una, unos 430 KiB menos en total), referenciadas desde `api/proveedores.json` y desde el fallback, con `width`/`height` reales y `loading="lazy"`. Los originales del mockup no se modificaron. **RC5 (#161):** las imágenes de producción se movieron a `assets/img/` (`RUTA_IMAGENES_CATALOGO = "../assets/img/"`, relativa a `js/script.js`): las `catalogo-*-450w.jpg` viven solo ahí, y las originales que usa el modal (`obtenerImagenModal()`) se copiaron allí y siguen en `docs/01-mockup/actividad-obligatoria-2/` solo como documentación del mockup. |
 | [#144](https://github.com/carolabenvenuto-uces/planit/issues/144) | El nombre accesible de "Sumar al Evento" no empieza con el texto visible (WCAG 2.5.3). | `aria-label="Sumar al Evento: <proveedor>"` en las tarjetas generadas desde el JSON. |
 | [#141](https://github.com/carolabenvenuto-uces/planit/issues/141) | Falta `<meta name="description">` en `index.html`. | Se agregó la meta description en el `<head>`. |
 

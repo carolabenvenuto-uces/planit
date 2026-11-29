@@ -113,8 +113,8 @@ const PRESENTACION_ITEMS = Object.freeze({
 // La ruta se resuelve relativa a este archivo (js/script.js) y no a la página que
 // lo carga: así sirve igual desde index.html (raíz) y desde js/test/test-runner.html.
 const RUTA_IMAGENES_CATALOGO = document.currentScript && document.currentScript.src
-    ? new URL("../docs/01-mockup/actividad-obligatoria-2/", document.currentScript.src).href
-    : "./docs/01-mockup/actividad-obligatoria-2/";
+    ? new URL("../assets/img/", document.currentScript.src).href
+    : "./assets/img/";
 const PRESENTACION_PROVEEDORES = Object.freeze({
     "Gourmet Finger Food": {
         imagen: RUTA_IMAGENES_CATALOGO + "catalogo-gourmet-finger-food-450w.jpg",
