@@ -138,3 +138,7 @@ necesito que, con todo el contexto del repositorio, resuelvas todos los request 
 - [x] Coordinación con Dev Async Fetch (consumir `resumirCatalogo()` sin duplicarlo).
 - [ ] Casos de test coordinados con el Tester QA/JS — queda a cargo de @ValeriaMSilva (`js/test/library.spec.js`, issue #139), con los 5 casos propuestos en la sección 6 de MOMENTO 1.
 - [x] Contribución registrada en `changelog.md` con links a la PR y a la issue.
+
+### Actualización Fase 2 (coordinación)
+
+La [#154](https://github.com/carolabenvenuto-uces/planit/issues/154) se resolvió en la PR [#180](https://github.com/carolabenvenuto-uces/planit/pull/180), mergeada en `release/segundo-parcial` @ `95df740`. `GraficoService` ya no guarda un registro propio por `canvas.id`: busca el gráfico de cada canvas con `Chart.getChart(canvas)` y envuelve `new Chart()` en `try/catch`, así que un error de la librería no corta el flujo del controlador. Lo cubren 2 casos nuevos de `js/test/library.spec.js`. El texto anterior de este spec queda sin modificar como registro histórico.
