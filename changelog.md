@@ -11,9 +11,10 @@
 - [feature/coord-devops-segundo-parcial] feature/coord-devops-segundo-parcial: [Coordinadora/DevOps] Coordinación, README, changelog, plantillas de PR y GitHub Pages - Segundo Parcial PR: [#153](https://github.com/carolabenvenuto-uces/planit/pull/153) | Issue: [#146](https://github.com/carolabenvenuto-uces/planit/issues/146) - @ValeriaMSilva (Coordinadora/DevOps + Tester QA/JS - Testing Avanzado)
 
 ### Fixed
-<!-- Fase 2 (corrección docente, hasta el 30/11/2026 22:00): agregar una línea por cada PR fix/ contra release/segundo-parcial, con este formato:
-- **RC<N>:** <descripción de la corrección> ([#<PR>](https://github.com/carolabenvenuto-uces/planit/pull/<PR>)) | Issue: [#<issue>](https://github.com/carolabenvenuto-uces/planit/issues/<issue>) - @<usuario> (<rol>)
+<!-- Fase 2 (corrección docente, hasta el 30/11/2026 22:00). Una linea por cada PR fix/ contra release/segundo-parcial, indicando en el titulo de la PR el RC que resuelve. Formato:
+- [<rama>] <rama>: <titulo exacto de la PR> PR: [#<PR>](https://github.com/carolabenvenuto-uces/planit/pull/<PR>) | Issue: [#<issue>](https://github.com/carolabenvenuto-uces/planit/issues/<issue>) - @<usuario> (<rol>)
 -->
+- [fix/rc1-rc3-changelog-pr-152] fix/rc1-rc3-changelog-pr-152: fix(changelog): titulo exacto de la #152 (RC1, RC3) PR: [#160](https://github.com/carolabenvenuto-uces/planit/pull/160) | Issue: [#159](https://github.com/carolabenvenuto-uces/planit/issues/159) - @ValeriaMSilva (Coordinadora/DevOps)
 
 ## [Release Actividad Obligatoria N°4] - 2026-11-23
 
