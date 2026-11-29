@@ -10,7 +10,7 @@
  *   las referencias de obtenerReferenciasUI(). Antes y después de cada spec se
  *   vuelve al estado inicial con restaurarEstadoInicial() (script.spec.js, que el
  *   runner carga antes), así el orden aleatorio de Jasmine no afecta el resultado
- *   y ninguna otra suite hereda un gráfico oculto o un catálogo en fallback.
+ *   y ninguna otra suite hereda un gráfico oculto o un catálogo en estado de error.
  * - Los casos unitarios de GraficoService dibujan en un canvas propio, dentro de un
  *   sandbox que se retira en afterEach. Ese canvas tiene un id que no existe en el
  *   fixture (GraficoService guarda cada gráfico por canvas.id), así no se duplican id.
@@ -25,7 +25,7 @@ describe("library.spec.js - Chart.js 4.4.7 y GraficoService", function () {
         presupuestoSinGasto: "Todavía no hay gasto para mostrar en el gráfico.",
         presupuestoInvalido: "El gráfico se muestra cuando las cantidades y el descuento son válidos.",
         catalogoFiltroVacio: "No hay proveedores para graficar con este filtro.",
-        catalogoFallback: "El gráfico estará disponible cuando se cargue el catálogo actualizado.",
+        catalogoError: "El gráfico estará disponible cuando se cargue el catálogo.",
         catalogoCargando: "Cargando el gráfico del catálogo…",
         chartNoDisponible: "El gráfico no está disponible: no se pudo cargar la librería Chart.js."
     });
@@ -285,7 +285,7 @@ describe("library.spec.js - Chart.js 4.4.7 y GraficoService", function () {
         expectGraficoVisible(ui.graficoCatalogo, ui.avisoGraficoCatalogo);
     });
 
-    it("LIB-06: el gráfico de barras recibe exactamente el resumen de ApiService.resumirCatalogo() y sigue al catálogo en filtros, carga y fallback", async function () {
+    it("LIB-06: el gráfico de barras recibe exactamente el resumen de ApiService.resumirCatalogo() y sigue al catálogo en filtros, carga y error de carga", async function () {
         const canvas = ui.graficoCatalogo;
         const aviso = ui.avisoGraficoCatalogo;
         spyOn(ApiService, "resumirCatalogo").and.callThrough();
@@ -333,12 +333,13 @@ describe("library.spec.js - Chart.js 4.4.7 y GraficoService", function () {
         responder(new Response("Internal Server Error", { status: 500 }));
         await carga;
 
-        // Fallback a DATOS_SEMILLA: no se grafica a partir de datos de respaldo.
+        // Error de carga (RC7): sin datos de respaldo no hay nada que graficar; el canvas muestra su aviso.
         expect(estadoApp.errorCatalogo).toBe(true);
+        expect(estadoApp.catalogo.proveedores.length).toBe(0);
         expect(console.error).toHaveBeenCalled();
-        expectAvisoVisible(canvas, aviso, MENSAJES_AVISO.catalogoFallback);
+        expectAvisoVisible(canvas, aviso, MENSAJES_AVISO.catalogoError);
         escribir(ui.buscarCatalogo, "dj");
-        expectAvisoVisible(canvas, aviso, MENSAJES_AVISO.catalogoFallback);
+        expectAvisoVisible(canvas, aviso, MENSAJES_AVISO.catalogoError);
         escribir(ui.buscarCatalogo, "");
 
         // Recuperación: una carga exitosa vuelve a mostrar el gráfico con el resumen nuevo.

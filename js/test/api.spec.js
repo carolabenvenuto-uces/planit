@@ -8,12 +8,16 @@
  *   solo se puede leer una vez.
  * - El timeout de 5 s de fetchData se prueba con jasmine.clock() y un fetch que
  *   solo se rechaza cuando llega la señal de abort, sin esperar 5 s reales.
- * - Los casos de DOM (API-12 a API-14) llaman a construirCatalogo() con un objeto
+ * - Los casos de DOM (API-12 a API-17) llaman a construirCatalogo() con un objeto
  *   ui que apunta a un sandbox propio. El sandbox no repite los id del fixture
  *   (#contenedor-catalogo, #buscar-catalogo, etc.), para no duplicar id en la
  *   página: construirCatalogo() recibe las referencias por parámetro y no las
  *   busca por id. En afterEach se retira el sandbox y se vuelve a cargar el
  *   catálogo del fixture con el stub, para no dejar estadoApp con datos de esta suite.
+ * - RC7 (Fase 2): el controlador ya no tiene datos de respaldo. API-14 a API-17
+ *   verifican que, ante un error, no se muestra ningún proveedor (aviso + Reintentar,
+ *   sin spinner ni detalle técnico en pantalla, #151) y que todo dato renderizado
+ *   sale del JSON recibido por fetch.
  */
 
 /** Respuesta del mock de fetch: un Response nuevo por llamada. */
@@ -24,7 +28,7 @@ function respuestaApi(cuerpo, status) {
     });
 }
 
-/** Proveedores válidos y distintos de los del stub y de DATOS_SEMILLA. */
+/** Proveedores válidos y distintos de los del stub de test-runner.html. */
 function proveedoresApi() {
     return [
         {
@@ -406,14 +410,57 @@ describe("api.spec.js - ApiService", function () {
             expect(estadoApp.errorCatalogo).toBe(false);
         });
 
-        it("API-14: tras una falla HTTP o de red muestra un mensaje amigable sin detalles técnicos, el botón Reintentar y el fallback de DATOS_SEMILLA", async function () {
+        /** Detalles técnicos que nunca deben verse en pantalla (#151). */
+        const TEXTO_TECNICO = /HTTP|status|404|500|Failed|fetch|Error|JSON|inválid|api\/|proveedores\.json|boom/i;
+
+        /** Aviso de error del catálogo dentro del sandbox, o null. */
+        const avisoError = () => uiSandbox.contenedorCatalogo.querySelector("[data-error-catalogo]");
+
+        /** Verifica el estado error de RC7/#151 en el sandbox. */
+        function expectEstadoErrorCatalogo(contexto) {
+            const aviso = avisoError();
+            expect(aviso).withContext(contexto + ": aviso").not.toBeNull();
+            expect(aviso.classList.contains("alert-warning")).withContext(contexto).toBe(true);
+            expect(aviso.textContent).withContext(contexto).toContain(MENSAJE_ERROR_CATALOGO);
+            expect(aviso.querySelector("button").textContent).withContext(contexto).toBe("Reintentar");
+            // 0 tarjetas: no se inventa ningún proveedor.
+            expect(nombresEnTarjetas()).withContext(contexto + ": tarjetas").toEqual([]);
+            expect(uiSandbox.contenedorCatalogo.querySelectorAll(".card").length).withContext(contexto).toBe(0);
+            expect(estadoApp.catalogo.proveedores.length).withContext(contexto + ": catálogo en memoria").toBe(0);
+            expect(estadoApp.errorCatalogo).withContext(contexto).toBe(true);
+            // Sin spinner colgado.
+            expect(uiSandbox.contenedorCatalogo.querySelector(".spinner-border")).withContext(contexto + ": spinner").toBeNull();
+            expect(uiSandbox.contenedorCatalogo.textContent).withContext(contexto).not.toContain("Cargando proveedores");
+            // Sin detalle técnico en pantalla, ni en el aviso del catálogo ni en #aviso-app.
+            expect(sandbox.textContent).withContext(contexto + ": texto técnico").not.toMatch(TEXTO_TECNICO);
+            expect(uiSandbox.avisoApp.hidden).withContext(contexto + ": #aviso-app oculto").toBe(true);
+            expect(uiSandbox.avisoApp.textContent).withContext(contexto + ": #aviso-app vacío").toBe("");
+            // Controles coherentes: no hay nada que buscar ni categorías que filtrar.
+            expect(uiSandbox.buscarCatalogo.disabled).withContext(contexto + ": búsqueda").toBe(true);
+            expect(uiSandbox.categoriaCatalogo.disabled).withContext(contexto + ": filtro").toBe(true);
+            expect(Array.from(uiSandbox.categoriaCatalogo.options, (opcion) => opcion.value))
+                .withContext(contexto + ": opciones").toEqual([""]);
+            expect(uiSandbox.contadorCatalogo.textContent).withContext(contexto + ": contador").toBe("");
+            expect(uiSandbox.catalogoVacio.hidden).withContext(contexto + ": catálogo vacío").toBe(true);
+        }
+
+        it("API-14: ante 404, 500, red, JSON inválido, estructura inválida o catálogo vacío no muestra ningún proveedor: aviso amigable con Reintentar, sin spinner y con el detalle técnico solo en consola", async function () {
             spyOn(console, "error");
+            spyOn(console, "warn");
             const fetchSpy = spyOn(window, "fetch");
-            const nombresSemilla = DATOS_SEMILLA.catalogo.proveedores.map((proveedor) => proveedor.nombre);
             const escenarios = [
+                { nombre: "HTTP 404", llamadas: 1, simular: () => Promise.resolve(respuestaApi("Not Found", 404)) },
                 { nombre: "HTTP 500", llamadas: 1, simular: () => Promise.resolve(respuestaApi("Internal Server Error", 500)) },
-                { nombre: "error de red", llamadas: 2, simular: () => Promise.reject(new TypeError("Failed to fetch")) }
+                { nombre: "error de red", llamadas: 2, simular: () => Promise.reject(new TypeError("Failed to fetch")) },
+                { nombre: "JSON inválido", llamadas: 1, simular: () => Promise.resolve(respuestaApi("{\"version\": 1, \"proveedores\": [")) },
+                { nombre: "estructura inválida", llamadas: 1, simular: () => Promise.resolve(respuestaApi({ version: 2, proveedores: proveedoresApi() })) },
+                { nombre: "catálogo vacío", llamadas: 1, simular: () => Promise.resolve(respuestaApi({ version: 1, proveedores: [] })) }
             ];
+
+            // Partimos de un catálogo cargado, para comprobar que el error no conserva tarjetas viejas.
+            fetchSpy.and.callFake(() => Promise.resolve(respuestaApi({ version: 1, proveedores: proveedoresApi() })));
+            await construirCatalogo(uiSandbox);
+            expect(nombresEnTarjetas().length).toBe(3);
 
             for (const escenario of escenarios) {
                 fetchSpy.calls.reset();
@@ -422,30 +469,152 @@ describe("api.spec.js - ApiService", function () {
 
                 await construirCatalogo(uiSandbox);
 
-                const aviso = uiSandbox.contenedorCatalogo.querySelector(".alert-warning");
-                expect(aviso).withContext(escenario.nombre).not.toBeNull();
-                expect(aviso.textContent).withContext(escenario.nombre)
-                    .toContain("No pudimos cargar el catálogo actualizado. Te mostramos la versión guardada.");
-                expect(aviso.textContent).withContext(escenario.nombre).not.toMatch(/HTTP|status|500|Failed|fetch|Error/i);
-                expect(aviso.querySelector("button").textContent).withContext(escenario.nombre).toBe("Reintentar");
-                expect(nombresEnTarjetas()).withContext(escenario.nombre).toEqual(nombresSemilla);
-                expect(uiSandbox.contenedorCatalogo.querySelector(".spinner-border")).withContext(escenario.nombre).toBeNull();
-                expect(uiSandbox.buscarCatalogo.disabled).withContext(escenario.nombre).toBe(false);
+                expectEstadoErrorCatalogo(escenario.nombre);
                 expect(fetchSpy).withContext(escenario.nombre).toHaveBeenCalledTimes(escenario.llamadas);
                 // El detalle técnico queda en la consola, no en la UI.
                 expect(console.error).withContext(escenario.nombre)
-                    .toHaveBeenCalledWith("No se pudo cargar el catálogo actualizado:", jasmine.any(Error));
-            }
+                    .toHaveBeenCalledOnceWith("No se pudo cargar el catálogo de proveedores:", jasmine.any(Error));
 
-            // Reintentar vuelve a pedir el catálogo y, si responde bien, reemplaza el fallback.
+                // Un filtrado posterior (p. ej. un evento input programático) no hace aparecer tarjetas.
+                filtrarCatalogo(uiSandbox);
+                expectEstadoErrorCatalogo(escenario.nombre + " tras filtrar");
+            }
+        });
+
+        it("API-15: todo lo que se renderiza (tarjeta, modal y 'Sumar al Evento') proviene del JSON recibido por fetch; el controlador no tiene catálogo ni metadatos propios", async function () {
+            // Fuente única (RC7): no existen listas paralelas en js/script.js.
+            expect(typeof PRESENTACION_PROVEEDORES).toBe("undefined");
+            expect(DATOS_SEMILLA.catalogo).toBeUndefined();
+            expect(Object.keys(DATOS_SEMILLA).sort()).toEqual(["invitados", "presupuesto"]);
+
+            const registro = {
+                nombre: "Salón Las Acacias",
+                categoria: "Salón",
+                precio: 250000,
+                unidad: "evento",
+                // Imagen existente en assets/img/ (un 404 contaría como console.error en run-jasmine.js).
+                imagen: "catalogo-flores-pilar-450w.jpg",
+                alt: "Salón con parque y luces cálidas",
+                descripcion: "Salón con parque para 150 personas.",
+                capacidad: "Hasta 150 personas",
+                zona: "Escobar",
+                duracion: "8 horas",
+                incluye: "Mobiliario, vajilla y personal de sala"
+            };
+            const fetchSpy = spyOn(window, "fetch").and.callFake(() =>
+                Promise.resolve(respuestaApi({ version: 1, proveedores: [registro] })));
+
+            await construirCatalogo(uiSandbox);
+
+            expect(fetchSpy).toHaveBeenCalledOnceWith("api/proveedores.json", jasmine.any(Object));
+            expect(nombresEnTarjetas()).toEqual(["Salón Las Acacias"]);
+            const tarjeta = uiSandbox.contenedorCatalogo.querySelector("[data-proveedor]");
+            const imagen = tarjeta.querySelector("img");
+            expect(imagen.getAttribute("src")).toBe(RUTA_IMAGENES_CATALOGO + registro.imagen);
+            expect(imagen.getAttribute("alt")).toBe(registro.alt);
+            expect(tarjeta.textContent).toContain(registro.descripcion);
+            expect(tarjeta.querySelector(".card-meta").textContent).toBe("Salón · Hasta 150 personas · Escobar");
+            expect(tarjeta.querySelector(".card-price").textContent).toBe("$250.000 / evento");
+
+            const detalle = tarjeta.querySelector(".btn-ver-detalle").dataset;
+            expect(detalle.serviceTitle).toBe(registro.nombre);
+            expect(detalle.serviceImage).toBe(RUTA_IMAGENES_CATALOGO + "catalogo-flores-pilar.jpg");
+            expect(detalle.serviceAlt).toBe(registro.alt);
+            expect(detalle.serviceDescription).toBe(registro.descripcion);
+            expect(detalle.serviceCapacidad).toBe(registro.capacidad);
+            expect(detalle.serviceDuracion).toBe(registro.duracion);
+            expect(detalle.serviceIncluye).toBe(registro.incluye);
+            expect(detalle.servicePrice).toBe("$250.000 / evento");
+
+            const sumar = tarjeta.querySelector(".btn-sumar-evento");
+            expect(sumar.dataset.serviceTitle).toBe(registro.nombre);
+            expect(sumar.dataset.servicePrice).toBe("$250.000 / evento");
+            expect(sumar.getAttribute("aria-label")).toBe("Sumar al Evento: Salón Las Acacias");
+
+            // Un proveedor del stub (que coincide con el archivo real) no aparece si el JSON no lo trae.
+            expect(uiSandbox.contenedorCatalogo.textContent).not.toContain("Gourmet");
+        });
+
+        it("API-16 (#151): si falla algo inesperado al procesar o renderizar el catálogo, no queda el spinner girando, no se ve el detalle técnico y no hay promesas sin manejar", async function () {
+            spyOn(console, "error");
+            spyOn(window, "fetch").and.callFake(() => Promise.resolve(respuestaApi({ version: 1, proveedores: proveedoresApi() })));
+            const rechazosSinManejar = [];
+            const registrarRechazo = (evento) => rechazosSinManejar.push(evento.reason);
+            window.addEventListener("unhandledrejection", registrarRechazo);
+            // Originales: el afterEach recarga el catálogo real antes de que Jasmine restaure los spies.
+            const tarjetaOriginal = window.obtenerTarjetaProveedor;
+            const errorOriginal = window.renderErrorCatalogo;
+            try {
+                // a) Falla el procesamiento de datos válidos (aCatalogo).
+                spyOn(ApiService, "aCatalogo").and.throwError("boom en aCatalogo");
+                await construirCatalogo(uiSandbox);
+                expectEstadoErrorCatalogo("falla en aCatalogo");
+                expect(console.error).toHaveBeenCalledWith("No se pudo cargar el catálogo de proveedores:", jasmine.any(Error));
+                ApiService.aCatalogo.and.callThrough();
+
+                // b) Falla el render de las tarjetas, después de la carga.
+                spyOn(window, "obtenerTarjetaProveedor").and.throwError("boom en la tarjeta");
+                await construirCatalogo(uiSandbox);
+                expectEstadoErrorCatalogo("falla en el render");
+                window.obtenerTarjetaProveedor.and.callFake(tarjetaOriginal);
+
+                // c) Falla también el primer render del aviso: lo resuelve el .catch de iniciarCargaCatalogo().
+                spyOn(ApiService, "obtenerProveedores").and.rejectWith(new Error("HTTP error! status: 500"));
+                let llamadas = 0;
+                spyOn(window, "renderErrorCatalogo").and.callFake((ui) => {
+                    if (++llamadas === 1) throw new Error("boom en el aviso");
+                    return errorOriginal(ui);
+                });
+                console.error.calls.reset();
+                iniciarCargaCatalogo(uiSandbox);
+                await esperarHasta(() => llamadas === 2, "segundo intento de render del aviso");
+                expectEstadoErrorCatalogo("falla en el aviso");
+                expect(console.error).toHaveBeenCalledWith("Error inesperado al cargar el catálogo:", jasmine.any(Error));
+
+                // d) Si el aviso tampoco puede mostrarse, al menos se quita el spinner.
+                llamadas = 0;
+                window.renderErrorCatalogo.and.throwError("boom permanente");
+                iniciarCargaCatalogo(uiSandbox);
+                await esperarHasta(() => !uiSandbox.contenedorCatalogo.querySelector(".spinner-border"), "spinner retirado");
+                expect(uiSandbox.contenedorCatalogo.children.length).toBe(0);
+                expect(sandbox.textContent).not.toMatch(TEXTO_TECNICO);
+                expect(uiSandbox.avisoApp.hidden).toBe(true);
+
+                await new Promise((resolver) => setTimeout(resolver, 0));
+                expect(rechazosSinManejar).toEqual([]);
+            } finally {
+                window.removeEventListener("unhandledrejection", registrarRechazo);
+                if (jasmine.isSpy(ApiService.aCatalogo)) ApiService.aCatalogo.and.callThrough();
+                if (jasmine.isSpy(ApiService.obtenerProveedores)) ApiService.obtenerProveedores.and.callThrough();
+                if (jasmine.isSpy(window.obtenerTarjetaProveedor)) window.obtenerTarjetaProveedor.and.callFake(tarjetaOriginal);
+                if (jasmine.isSpy(window.renderErrorCatalogo)) window.renderErrorCatalogo.and.callFake(errorOriginal);
+            }
+        });
+
+        it("API-17: después de una falla, Reintentar con la API sana vuelve a pedir el JSON y carga el catálogo completo con controles, filtro y contador", async function () {
+            spyOn(console, "error");
+            const fetchSpy = spyOn(window, "fetch").and.callFake(() => Promise.reject(new TypeError("Failed to fetch")));
+            await construirCatalogo(uiSandbox);
+            expectEstadoErrorCatalogo("antes de reintentar");
+
             fetchSpy.calls.reset();
             fetchSpy.and.callFake(() => Promise.resolve(respuestaApi({ version: 1, proveedores: proveedoresApi() })));
-            uiSandbox.contenedorCatalogo.querySelector(".alert-warning button").click();
-            await esperarHasta(() => nombresEnTarjetas()[0] === "Salón Las Acacias", "catálogo cargado tras Reintentar");
+            avisoError().querySelector("button").click();
+            await esperarHasta(() => nombresEnTarjetas().length === 3, "catálogo cargado tras Reintentar");
 
-            expect(fetchSpy).toHaveBeenCalledTimes(1);
-            expect(uiSandbox.contenedorCatalogo.querySelector(".alert-warning")).toBeNull();
+            expect(fetchSpy).toHaveBeenCalledOnceWith("api/proveedores.json", jasmine.any(Object));
+            expect(nombresEnTarjetas()).toEqual(["Salón Las Acacias", "Fotos Bruma", "Catering Norte"]);
+            expect(avisoError()).toBeNull();
+            expect(uiSandbox.contenedorCatalogo.querySelector(".spinner-border")).toBeNull();
             expect(estadoApp.errorCatalogo).toBe(false);
+            expect(uiSandbox.buscarCatalogo.disabled).toBe(false);
+            expect(uiSandbox.categoriaCatalogo.disabled).toBe(false);
+            expect(Array.from(uiSandbox.categoriaCatalogo.options, (opcion) => opcion.value))
+                .toEqual(["", "Salón", "Fotografía", "Catering"]);
+            expect(uiSandbox.contadorCatalogo.textContent).toBe("3 proveedores encontrados");
+            expect(uiSandbox.avisoApp.hidden).toBe(true);
+            // El detalle técnico solo se registró en la consola durante la falla.
+            expect(console.error).toHaveBeenCalledTimes(1);
         });
     });
 });

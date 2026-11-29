@@ -40,7 +40,7 @@ Reducir la fragmentación al planificar reuniones y festejos. Busca ofrecer un s
 🚀 **Sitio publicado (GitHub Pages):** [carolabenvenuto-uces.github.io/planit](https://carolabenvenuto-uces.github.io/planit/) — para la entrega del Segundo Parcial se publica desde la rama `release/segundo-parcial` (ver [`spec-coord-devops-segundo-parcial.md`](docs/03-specs/segundo-parcial/spec-coord-devops-segundo-parcial.md), MOMENTO 2).
 
 ✨ **Funcionalidades del Segundo Parcial**
-- **Catálogo de proveedores asíncrono:** el catálogo se carga con `fetch` desde `api/proveedores.json`, con spinner y controles deshabilitados mientras carga, mensajes amigables ante errores HTTP, de red, timeout o JSON inválido, botón **Reintentar** y un **fallback** con los datos semilla para que el catálogo nunca quede vacío. Los datos recibidos se validan y sanitizan antes de convertirlos en objetos del modelo (`Proveedor`, `CatalogoProveedores`) y se renderizan sin `innerHTML`.
+- **Catálogo de proveedores asíncrono:** el catálogo se carga con `fetch` desde `api/proveedores.json`, con spinner y controles deshabilitados mientras carga, mensajes amigables ante errores HTTP, de red, timeout o JSON inválido y botón **Reintentar**. El JSON es la **única fuente** de proveedores: si la carga falla, no se muestran datos de respaldo. Se ve un aviso con **Reintentar**, y el detalle técnico queda solo en la consola. Los datos recibidos se validan y sanitizan antes de convertirlos en objetos del modelo (`Proveedor`, `CatalogoProveedores`) y se renderizan sin `innerHTML`.
 - **Gráficos con Chart.js:** una dona con el gasto por ítem del presupuesto (subtotales sin descuento) y un gráfico de barras con la cantidad de proveedores por categoría del catálogo. Cada gráfico tiene alto reservado (sin saltos de layout), se recrea al cambiar los datos y, si no hay datos o Chart.js no carga, se oculta y muestra un aviso accesible.
 - **Suite de testing ampliada:** `api.spec.js` (fetch, errores, reintento, timeout y métodos de array) y `library.spec.js` (inicialización, configuración y errores de la librería), además de las suites de la AO4, ejecutables sin red con copias locales de las librerías en `js/test/vendor/` (PR [#152](https://github.com/carolabenvenuto-uces/planit/pull/152)).
 - **Auditorías Lighthouse en tres momentos:** baseline, post-fetch y post-librería (Test Cases 11, 12 y 13), con issues para cada hallazgo.
@@ -71,7 +71,7 @@ Reducir la fragmentación al planificar reuniones y festejos. Busca ofrecer un s
 Requisitos: un navegador actual y, para correr los tests desde la terminal, [Node.js](https://nodejs.org/) 20 o superior.
 
 1. **Ver el sitio publicado:** abrir [carolabenvenuto-uces.github.io/planit](https://carolabenvenuto-uces.github.io/planit/). No requiere instalación.
-2. **Correrlo en local:** clonar el repositorio y servirlo con un servidor HTTP local. **No abrir `index.html` con doble clic (`file://`)**, porque el navegador bloquea `fetch` sobre archivos locales y el catálogo pasaría al modo fallback.
+2. **Correrlo en local:** clonar el repositorio y servirlo con un servidor HTTP local. **No abrir `index.html` con doble clic (`file://`)**, porque el navegador bloquea `fetch` sobre archivos locales y el catálogo mostraría el aviso de error, sin proveedores.
 
    ```bash
    git clone https://github.com/carolabenvenuto-uces/planit.git

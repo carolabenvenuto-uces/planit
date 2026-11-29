@@ -244,7 +244,7 @@
                      generado en actualizarGraficoCatalogo() (js/script.js) desde ApiService.resumirCatalogo()
                      (Dev Async Fetch). Complementa el resumen de texto, no lo reemplaza (accesibilidad). -->
                 <!-- Alto fijo (180 px) por la misma razón que el gráfico de Presupuesto; el aviso cubre la
-                     carga, el fallback y los filtros sin resultados. -->
+                     carga, el error de carga (sin datos de respaldo, RC7) y los filtros sin resultados. -->
                 <div data-grafico-contenedor class="position-relative mb-3" style="height: 180px;">
                     <canvas id="grafico-catalogo" role="img" aria-label="Proveedores por categoría del catálogo"></canvas>
                     <p id="aviso-grafico-catalogo" class="small text-muted text-center pt-5 mb-0" role="status" aria-live="polite" hidden></p>
