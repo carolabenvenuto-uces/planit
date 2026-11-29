@@ -213,7 +213,7 @@ Los prompts se copiaron textualmente del historial local de Claude Code (archivo
 ##### Review 1 — PR #147, primera revisión (25/11/2026)
 
 - **Commit revisado:** `925dac2` contra `develop` (`fe2a056`).
-- **Archivos del diff (12, +532/-28):** `js/api/apiService.js`, `js/script.js`, `api/proveedores.json`, `index.html`, `js/test/script.spec.js`, `js/test/test-runner.html`, `docs/03-specs/segundo-parcial/spec-dev-async-fetch.md`, `changelog.md`, `docs/03-specs/segundo-parcial/evidencia-fetch-catalogo.png` y las 3 imágenes `docs/01-mockup/actividad-obligatoria-2/catalogo-*-450w.jpg`.
+- **Archivos del diff (12, +532/-28):** `js/api/apiService.js`, `js/script.js`, `api/proveedores.json`, `index.html`, `js/test/script.spec.js`, `js/test/test-runner.html`, `docs/03-specs/segundo-parcial/spec-dev-async-fetch.md`, `changelog.md`, `docs/03-specs/segundo-parcial/evidencia-fetch-catalogo.png` (movida luego a `evidencias/` en la PR #164, RC6) y las 3 imágenes `docs/01-mockup/actividad-obligatoria-2/catalogo-*-450w.jpg`.
 - **Contexto de otros roles:** `spec-tester-qa-segundo-parcial.md` (casos API-01 a API-14 y REG-01 a REG-04), `js/models/Validador.js`, `js/models/Proveedor.js` y `js/models/CatalogoProveedores.js`. Ramas cruzadas con `git merge-tree`: `feature/tester-qa-js-testing-suite` (`106e0f0`) y `feature/coord-devops-segundo-parcial` (`00f4693`).
 
 Prompt inicial (22:02):
