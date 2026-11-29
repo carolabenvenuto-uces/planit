@@ -98,6 +98,17 @@
   font-size: var(--font-size-md);
 }
 
+/* #150 (CLS): .header-actions está alineado a la derecha (margin-left: auto). Si Inter llega
+   después del primer paint (font-display: swap), el botón se ensancha unos 6 px y corre la
+   campana y el avatar. El ancho mínimo (el de "Nuevo Evento" en Inter, 179 px) lo mantiene
+   fijo antes y después del swap. Solo desde 992 px: por debajo, las acciones están dentro del
+   menú colapsado y el botón usa otro padding (responsive.css). */
+@media (min-width: 992px) {
+  .btn-nuevo-evento {
+    min-width: 11.25rem;
+  }
+}
+
 .btn-nuevo-evento span {
   font-size: var(--font-size-lg);
   line-height: 1;
@@ -328,6 +339,47 @@
 
 .data-table tbody tr:hover {
   background-color: var(--color-primary-subtle);
+}
+
+/* #150 (CLS): fila de reserva de index.html. Ocupa el alto del <tbody> que
+   renderFilasPresupuesto() genera al cargar (y que la reemplaza), para que el <tfoot>, el
+   gráfico y las secciones siguientes no se desplacen. Es el alto real de los 5 ítems de
+   DATOS_SEMILLA.presupuesto (la UI no agrega ni quita ítems), medido por breakpoint: el
+   ancho de la tabla es fijo dentro de cada uno (.container de Bootstrap) y solo cambia
+   cuántas líneas ocupa el concepto. Si cambian los textos semilla, hay que re-medirlo. */
+.data-table tbody tr.fila-reserva {
+  height: 15rem;          /* <= 768 px (nowrap) y >= 1400 px: 1 línea, 5 × 48 px */
+  background-color: transparent;
+}
+
+@media (min-width: 768.02px) and (max-width: 991.98px) {
+  .data-table tbody tr.fila-reserva { height: 23.3125rem; } /* 373 px: 2-3 líneas */
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .data-table tbody tr.fila-reserva { height: 24.4375rem; } /* 391 px: 2-3 líneas */
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .data-table tbody tr.fila-reserva { height: 16.5rem; }    /* 264 px: 2 líneas, 5 × 53 px */
+}
+
+.data-table tbody tr.fila-reserva td {
+  padding: 0;
+  border-bottom: 0;
+}
+
+/* #150 (CLS): renderMensaje() siempre completa #alerta-presupuesto al cargar (dentro o
+   fuera del presupuesto). Mientras está vacía (sin texto ni .alert), reserva su lugar
+   para no empujar el gráfico y la sección siguiente. No se usa [hidden] porque Bootstrap
+   lo fuerza a display: none !important. Alto = .alert de Bootstrap con una línea (55 px)
+   o dos (76 px, < 576 px). */
+#alerta-presupuesto:empty {
+  min-height: 3.4375rem;
+}
+
+@media (max-width: 575.98px) {
+  #alerta-presupuesto:empty { min-height: 4.75rem; }
 }
 
 .data-table .num {
