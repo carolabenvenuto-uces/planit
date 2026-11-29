@@ -425,6 +425,35 @@ describe("Flujo 3: Buscar en catálogo (REG-03: catálogo cargado por ApiService
         expect(window.fetch).toHaveBeenCalledOnceWith("api/proveedores.json", jasmine.any(Object));
         expect(estadoApp.errorCatalogo).toBe(false);
         expect(ui.contadorCatalogo.textContent).toBe("3 proveedores encontrados");
+        // RC7: las tarjetas son exactamente los registros que devolvió el fetch.
+        const nombres = Array.from(ui.contenedorCatalogo.querySelectorAll("[data-proveedor]"), (t) => t.dataset.nombre);
+        expect(nombres).toEqual(CATALOGO_API_FLUJO_3.proveedores.map((p) => p.nombre));
+    });
+
+    it("REG-03 (RC7): con la API caída no debería mostrar ningún proveedor; búsqueda y filtro quedan deshabilitados y el aviso ofrece Reintentar", async function () {
+        spyOn(console, "error");
+        window.fetch.and.callFake(() => Promise.resolve(new Response("Internal Server Error", { status: 500 })));
+
+        await construirCatalogo(ui);
+
+        expect(estadoApp.errorCatalogo).toBe(true);
+        expect(ui.contenedorCatalogo.querySelectorAll("[data-proveedor]").length).toBe(0);
+        expect(ui.contenedorCatalogo.querySelector(".spinner-border")).toBeNull();
+        const aviso = ui.contenedorCatalogo.querySelector("[data-error-catalogo]");
+        expect(aviso).not.toBeNull();
+        expect(aviso.textContent).toContain(MENSAJE_ERROR_CATALOGO);
+        expect(aviso.textContent).not.toMatch(/500|HTTP|status|Error/);
+        expect(aviso.querySelector("button").textContent).toBe("Reintentar");
+        expect(ui.buscarCatalogo.disabled).toBe(true);
+        expect(ui.categoriaCatalogo.disabled).toBe(true);
+        expect(ui.contadorCatalogo.textContent).toBe("");
+        expect(ui.avisoApp.hidden).toBe(true);
+        expect(console.error).toHaveBeenCalledWith("No se pudo cargar el catálogo de proveedores:", jasmine.any(Error));
+
+        // Una búsqueda programática no hace aparecer proveedores.
+        tocarYValidar(ui.buscarCatalogo, "flores");
+        expect(ui.contenedorCatalogo.querySelectorAll("[data-proveedor]").length).toBe(0);
+        expect(ui.contenedorCatalogo.querySelector("[data-error-catalogo]")).not.toBeNull();
     });
 
     it("debería filtrar por texto (nombre)", function () {

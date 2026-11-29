@@ -2,7 +2,9 @@
 
 > Reemplaza íntegramente a la versión de la AO3: con el controlador de eventos/DOM (PR #104), las clases de dominio (PR #102) y la capa de persistencia (PR #108) ya integradas en `develop`, la suite de testing se reorganiza en 3 archivos. El contenido anterior (specs de las funciones `flujo*()`/`prompt()`/`alert()` de la AO3) queda disponible en el historial de git; las funciones que testeaba ya no existen en `js/script.js`.
 
-> **Actualización del Segundo Parcial (PR #152, 27/11/2026):** la suite suma `api.spec.js` (API-01 a API-14) y `library.spec.js` (LIB-01 a LIB-06), adapta el Flujo 3 de `script.spec.js` al catálogo cargado con `fetch` (REG-03) y corre sin red, con Jasmine, Bootstrap y Chart.js en `js/test/vendor/`. **Estado vigente: 350 specs, 0 failures, código de salida `0`.** Detalle en [Segundo Parcial: API, librería y runner sin red](#segundo-parcial-api-librería-y-runner-sin-red). El plan y la evidencia de cierre están en `docs/03-specs/segundo-parcial/spec-tester-qa-segundo-parcial.md`.
+> **Actualización del Segundo Parcial (PR #152, 27/11/2026):** la suite suma `api.spec.js` (API-01 a API-14) y `library.spec.js` (LIB-01 a LIB-06), adapta el Flujo 3 de `script.spec.js` al catálogo cargado con `fetch` (REG-03) y corre sin red, con Jasmine, Bootstrap y Chart.js en `js/test/vendor/`. Estado al cierre de la PR #152: 350 specs, 0 failures, código de salida `0`. Detalle en [Segundo Parcial: API, librería y runner sin red](#segundo-parcial-api-librería-y-runner-sin-red). El plan y la evidencia de cierre están en `docs/03-specs/segundo-parcial/spec-tester-qa-segundo-parcial.md`.
+
+> **Actualización de la Fase 2 (RC7, issue #167, y #151; 28/11/2026):** `js/script.js` ya no tiene catálogo de respaldo (`DATOS_SEMILLA.catalogo` y `PRESENTACION_PROVEEDORES` se eliminaron). Ante un error de carga ya no aparecen 3 tarjetas de respaldo. En su lugar se muestra un aviso con **Reintentar** y 0 tarjetas, sin spinner y sin detalle técnico en pantalla. API-14 se reescribió, se agregaron API-15 a API-17 y un caso de REG-03 con la API caída, y LIB-06 se ajustó al nuevo aviso del gráfico. El fixture de `test-runner.html` ya no trae tarjetas ni categorías en el marcado. **Estado vigente: 354 specs, 0 failures, código de salida `0`.**
 
 ## Índice
 1. [Qué cambió respecto de la AO3](#qué-cambió-respecto-de-la-ao3)
@@ -267,7 +269,7 @@ Bloque `describe("Integración - Controlador y UI (RC14, RC15, RC16)")` agregado
 
 Plan (casos API-01 a API-14, LIB-01 a LIB-06 y REG-01 a REG-04) y evidencia de cierre: `docs/03-specs/segundo-parcial/spec-tester-qa-segundo-parcial.md`. Allí está también el estado caso por caso (MOMENTO 2, secciones 2.2 y 2.5).
 
-### `api.spec.js` — `ApiService` (PR #147): API-01 a API-14
+### `api.spec.js` — `ApiService` (PR #147): API-01 a API-17
 
 | ID | Qué verifica |
 |---|---|
@@ -279,13 +281,17 @@ Plan (casos API-01 a API-14, LIB-01 a LIB-06 y REG-01 a REG-04) y evidencia de c
 | API-07 | `aCatalogo()`: instancias de `Proveedor` dentro de un `CatalogoProveedores`. |
 | API-08 / API-09 | `filtrarPorCategoria` y `filtrarPorPrecioMaximo`, con y sin coincidencias. |
 | API-10 / API-11 | `resumirCatalogo()` con datos conocidos y con `[]` (objeto sin prototipo). |
-| API-12 / API-13 / API-14 | Estados `loading`, `success` y `error` del catálogo en el DOM, incluidos el aviso amigable, "Reintentar" y el fallback a `DATOS_SEMILLA`. |
+| API-12 / API-13 | Estados `loading` y `success` del catálogo en el DOM. |
+| API-14 | Estado `error` (RC7/#151) ante 404, 500, red, JSON inválido, estructura inválida y catálogo vacío: 0 tarjetas, catálogo en memoria vacío, aviso amigable con "Reintentar", sin spinner, sin texto técnico en la pantalla ni en `#aviso-app`, búsqueda y filtro deshabilitados, y el detalle en `console.error`. Antes verificaba el fallback a `DATOS_SEMILLA`, que se eliminó. |
+| API-15 | Fuente única (RC7): tarjeta, modal (`data-service-*`) y "Sumar al Evento" toman todos los datos del JSON recibido por `fetch`. `PRESENTACION_PROVEEDORES` no existe y `DATOS_SEMILLA` no tiene `catalogo`. |
+| API-16 | #151: un error inesperado en `aCatalogo()`, en el render de las tarjetas o en el propio aviso no deja el spinner colgado ni muestra el detalle técnico, y no deja promesas sin manejar. |
+| API-17 | Después de una falla, "Reintentar" con la API sana carga el catálogo completo: tarjetas, filtro, contador y controles habilitados. |
 
-**14 specs**, ninguno en `pending`.
+**17 specs**, ninguno en `pending`.
 
 ### REG-03 — Flujo 3 de `script.spec.js` con `fetch` mockeado
 
-El catálogo ya no se arma desde el marcado: `construirCatalogo()` lo pide a `ApiService`. El `beforeEach` del Flujo 3 espía `fetch` con los mismos 3 proveedores del fixture, y el primer caso comprueba que el catálogo vino de ese `fetch` y no del fallback. Los 6 casos del Flujo 3 (búsqueda por texto, filtro por categoría y combinaciones) pasan sin cambiar sus expectativas. REG-03 no suma specs.
+El catálogo ya no se arma desde el marcado: `construirCatalogo()` lo pide a `ApiService`. El `beforeEach` del Flujo 3 espía `fetch` con los mismos 3 proveedores del fixture, y el primer caso comprueba que el catálogo vino de ese `fetch` y no del fallback. Los 6 casos del Flujo 3 (búsqueda por texto, filtro por categoría y combinaciones) pasan sin cambiar sus expectativas. **Fase 2 (RC7):** el primer caso comprueba además que las tarjetas son exactamente los registros del `fetch`. Se agregó un caso con la API caída (HTTP 500): 0 tarjetas, aviso con "Reintentar", búsqueda y filtro deshabilitados, y una búsqueda posterior no hace aparecer proveedores. REG-03 suma 1 spec.
 
 ### `library.spec.js` — Chart.js 4.4.7 y `GraficoService` (PR #149): LIB-01 a LIB-06
 
@@ -296,7 +302,7 @@ El catálogo ya no se arma desde el marcado: `construirCatalogo()` lo pide a `Ap
 | LIB-03 | Dona con los subtotales del modelo; al recalcular se destruye el gráfico anterior (1 sola instancia tras 6 recálculos). |
 | LIB-04 | Datos inválidos, contenedor inexistente y gasto en cero: sin excepciones, canvas oculto y aviso con el texto exacto. |
 | LIB-05 | Sin `window.Chart` (falla del CDN): `renderizar()` devuelve `null`, la app sigue funcionando y muestra el aviso. |
-| LIB-06 | Barras con la salida exacta de `ApiService.resumirCatalogo()`, filtro, carga en curso y fallback. |
+| LIB-06 | Barras con la salida exacta de `ApiService.resumirCatalogo()`, filtro, carga en curso y error de carga (desde RC7, sin datos de respaldo: catálogo vacío y aviso "El gráfico estará disponible cuando se cargue el catálogo."). |
 
 **6 specs**, ninguno en `pending`.
 
@@ -331,6 +337,8 @@ El catálogo ya no se arma desde el marcado: `construirCatalogo()` lo pide a `Ap
 | `api.spec.js` | 14 |
 | `library.spec.js` | 6 |
 | **Total** | **350** |
+
+**Fase 2 (RC7 y #151, 28/11/2026):** `script.spec.js` pasa a 37 (nuevo caso de REG-03) y `api.spec.js` a 17 (API-15 a API-17). **Total vigente: 354 specs**, 0 failures, exit 0 en dos corridas seguidas de `npm test`.
 
 ---
 
@@ -809,11 +817,11 @@ Hallazgos del Segundo Parcial (PR #152). Las issues, su asignación y su estado 
 11. **Falso verde de `run-jasmine.js`** si Jasmine no cargaba o no ejecutaba ningún spec ([#155](https://github.com/carolabenvenuto-uces/planit/issues/155)). Corregido en esta PR.
 12. **`TypeError` sin capturar en `Toast.hide()`** por temporizadores de autohide huérfanos en INT-RC15-01 ([#157](https://github.com/carolabenvenuto-uces/planit/issues/157)). Corregido en el spec, en esta PR.
 13. **`GraficoService` con canvas sin `id`:** dos canvas sin `id` comparten la clave `""` y el segundo gráfico destruye al primero ([#154](https://github.com/carolabenvenuto-uces/planit/issues/154)). Latente: los canvas de la app tienen `id`. Asignada a Dev Librerías Externas.
-14. **El spinner del catálogo queda girando si también falla el fallback** ([#151](https://github.com/carolabenvenuto-uces/planit/issues/151)). Re-verificado el 27/11/2026 sobre `develop` @ `c8d7338`: se sigue reproduciendo.
+14. **El spinner del catálogo queda girando si también falla el fallback** ([#151](https://github.com/carolabenvenuto-uces/planit/issues/151)). Re-verificado el 27/11/2026 sobre `develop` @ `c8d7338`: se sigue reproduciendo. **Corregido en la Fase 2 (rama `fix/rc7-catalogo-fuente-unica`, junto con RC7):** el `.catch` de `iniciarCargaCatalogo()` y el `catch` de `construirCatalogo()` siempre reemplazan el spinner por el aviso, y el detalle técnico va solo a la consola. Lo cubren API-14 y API-16.
 
 ---
 
-**Última actualización:** 27/11/2026 — Segundo Parcial (PR #152): `api.spec.js`, `library.spec.js`, REG-03, runner sin red con `vendor/`, corrección del falso verde de `run-jasmine.js` y de INT-RC15-01; 350 specs, 0 fallas, código de salida `0`. Anterior: 23/11/2026 — RC28: suite verificada sobre checkout limpio (`npm ci` + `npm test`), 330 specs, 0 fallas, código de salida `0`; tabla de distribución y total global actualizados. Anterior: 23/11/2026, RC24–RC26: ejecución verificada con `npm test` de las suites de integración (Modal, Toast, Persistencia), 330 specs, 0 fallas, código de salida `0`. Anterior: 23/11/2026, integración RC14–RC16; 22/11/2026, reescritura completa para la AO4.
+**Última actualización:** 28/11/2026 — Fase 2 (RC7, issue #167, y #151): catálogo sin datos de respaldo, API-14 reescrito, API-15 a API-17, caso nuevo de REG-03, LIB-06 ajustado y fixture sin tarjetas; 354 specs, 0 fallas, código de salida `0`. Anterior: 27/11/2026 — Segundo Parcial (PR #152): `api.spec.js`, `library.spec.js`, REG-03, runner sin red con `vendor/`, corrección del falso verde de `run-jasmine.js` y de INT-RC15-01; 350 specs, 0 fallas, código de salida `0`. Anterior: 23/11/2026 — RC28: suite verificada sobre checkout limpio (`npm ci` + `npm test`), 330 specs, 0 fallas, código de salida `0`; tabla de distribución y total global actualizados. Anterior: 23/11/2026, RC24–RC26: ejecución verificada con `npm test` de las suites de integración (Modal, Toast, Persistencia), 330 specs, 0 fallas, código de salida `0`. Anterior: 23/11/2026, integración RC14–RC16; 22/11/2026, reescritura completa para la AO4.
 **Tester QA (AO4):** Facundo Guiraldes (@FacundoGuiraldes).
 **Colaboración con:** Desarrolladora JS POO - Carola Benvenuto (@carolabenvenuto-uces) · Desarrolladora JS Eventos + DOM - Valeria Silva (@ValeriaMSilva).
 **Versión AO3 (funciones `flujo*()` basadas en `prompt()`/`alert()`):** disponible en el historial de git de este archivo.
