@@ -187,7 +187,7 @@ Tareas:
 - **Estabilidad visual.** El estado de carga reserva una altura mínima (`minHeight` de 420 px) para reducir el salto de layout (CLS) en la auditoría Lighthouse post-fetch.
 - **Estados de carga en el controlador.** El ejemplo de la consigna ubica `showLoading`, `hideLoading` y `showError` dentro de `ApiService`. En PlanIT esos estados se manejan en `js/script.js` para que el servicio no dependa del DOM, siguiendo la pauta de la consigna de "mantener separación de responsabilidades (fetch en módulo dedicado)".
 
-**Resultado:** test runner con **330 specs, 0 failures**. Con Live Server, el catálogo se carga desde `api/proveedores.json` y muestra el resumen y las 3 tarjetas ([captura](evidencia-fetch-catalogo.png)). Al abrir con `file://`, el `fetch` falla y se usa el fallback con el aviso y el botón Reintentar, como se anticipó en la sección 2.
+**Resultado:** test runner con **330 specs, 0 failures**. Con Live Server, el catálogo se carga desde `api/proveedores.json` y muestra el resumen y las 3 tarjetas ([captura](evidencias/evidencia-fetch-catalogo.png)). Al abrir con `file://`, el `fetch` falla y se usa el fallback con el aviso y el botón Reintentar, como se anticipó en la sección 2.
 
 **Ajustes manuales derivados de la review de la Coordinadora (PR #147):**
 
@@ -207,9 +207,31 @@ La review de la Coordinadora/DevOps verificó la implementación con 13 escenari
 
 **Verificación:** el test runner servido por HTTP da **330 specs, 0 failures**, sin errores de `fetch` en la consola y con el catálogo cargado por el camino de éxito (resumen y 3 tarjetas). Las dos excepciones de Bootstrap que aparecen en la consola (`Cannot read properties of null (reading 'classList')` en el Toast) se reproducen igual en `develop` con la misma semilla, así que no las introduce esta PR.
 
+#### Ajuste por RC7 (Fase 2)
+
+> Nota agregada en la Fase 2 (PR #158, issue [#167](https://github.com/carolabenvenuto-uces/planit/issues/167), junto con [#151](https://github.com/carolabenvenuto-uces/planit/issues/151)). El texto anterior de este spec se conserva como registro histórico: la sección 5 del MOMENTO 1 ("Fallback … para que el catálogo nunca quede vacío"), el punto "Fallback" de la sección 2 y la deuda técnica de `PRESENTACION_PROVEEDORES` quedan **reemplazados** por lo que sigue.
+
+**Observación del docente (RC7):** el catálogo debe tener una fuente única de datos, el JSON de `api/` consumido con `fetch`. El fallback no puede conservar una lista paralela de proveedores, nombres, precios, imágenes y atributos.
+
+**Fuente única.** Se eliminaron `DATOS_SEMILLA.catalogo` y `PRESENTACION_PROVEEDORES` de `js/script.js`. `DATOS_SEMILLA` conserva solo el presupuesto y los invitados del evento de ejemplo. Todo lo que muestran las tarjetas, el modal de detalle y "Sumar al Evento" (nombre, categoría, precio, unidad, imagen, alt, descripción, capacidad, zona, duración e incluye) sale del registro de `api/proveedores.json` devuelto por `ApiService.obtenerProveedores()`. `obtenerPresentacionProveedores()` asocia cada `Proveedor` con su registro. En el controlador solo queda la carpeta de las imágenes (`RUTA_IMAGENES_CATALOGO`), y el JSON trae el nombre de cada archivo. El JSON ya tenía todos esos campos, así que no hubo que cambiarlo.
+
+**Nuevo fallback.** Si la carga falla después del reintento (404, 500, red, timeout, JSON inválido, estructura inválida o catálogo sin proveedores válidos), o si falla el procesamiento o el render de las tarjetas:
+- no se muestra ningún proveedor: `estadoApp.catalogo` queda como un `CatalogoProveedores` vacío y no hay tarjetas;
+- el spinner se reemplaza, dentro de `#contenedor-catalogo`, por el aviso "No pudimos cargar el catálogo de proveedores. Revisá tu conexión e intentá de nuevo." con el botón **Reintentar** (`renderErrorCatalogo()`);
+- el detalle técnico se registra solo con `console.error`. No aparece en `#aviso-app` ni en ningún otro lugar de la pantalla (#151);
+- la búsqueda y el filtro quedan deshabilitados, el selector de categoría vuelve a "Todas", y el contador y el aviso de "sin coincidencias" se vacían;
+- el gráfico de barras muestra su aviso ("El gráfico estará disponible cuando se cargue el catálogo.") mediante `pintarGrafico()`;
+- **Reintentar** vuelve a pedir el JSON y, si la API responde bien, carga el catálogo completo.
+
+**#151 (spinner colgado y mensaje técnico).** El procesamiento y el render del catálogo pasaron a estar dentro del `try` de `construirCatalogo()`, así que un error en cualquiera de esos pasos también lleva al estado de error. El `.catch` de `iniciarCargaCatalogo()` ya no escribe `error.message` en `#aviso-app`. Ahora registra el error en la consola y vuelve a mostrar el aviso. Si tampoco puede mostrar el aviso, igual vacía el contenedor para que no quede el spinner. Con el mismo criterio, `filtrarCatalogo()` ya no muestra el `error.message` en `#aviso-app`.
+
+**Sin cambios en** `js/api/apiService.js` ni en `js/models/`.
+
+**Tests (rol Tester):** API-14 se reescribió para los 6 escenarios de error: 0 tarjetas, aviso con Reintentar, sin spinner ni texto técnico, `#aviso-app` oculto y controles deshabilitados. Se agregaron API-15 (todo lo renderizado sale del JSON, sin listas paralelas), API-16 (#151: error inesperado en el procesamiento, en el render y en el propio aviso, sin promesas sin manejar) y API-17 (Reintentar exitoso). REG-03 suma un caso con la API caída, y LIB-06 verifica el aviso del gráfico en el estado de error. Resultado: `npm test`, 354 specs, 0 failures.
+
 ### 2. Integración con clases POO y con Storage
 - **POO:** `ApiService.aCatalogo()` usa `map` para convertir cada registro en una instancia de `Proveedor` (cuyo constructor valida los datos) y los agrega a un `CatalogoProveedores`. Los registros que el modelo rechaza se descartan y se informan en la consola, sin cortar la carga del resto. La búsqueda por texto sigue usando `CatalogoProveedores.buscar()`, y el filtro por categoría pasa a usar `ApiService.filtrarPorCategoria()` (`filter`).
-- **Fallback:** si la carga falla después del reintento, el controlador reconstruye el catálogo con `CatalogoProveedores.fromJSON(DATOS_SEMILLA.catalogo)`.
+- **Fallback:** si la carga falla después del reintento, el controlador reconstruye el catálogo con `CatalogoProveedores.fromJSON(DATOS_SEMILLA.catalogo)`. *(Reemplazado por RC7, Fase 2: el catálogo queda vacío y se muestra el aviso con Reintentar. Ver "Ajuste por RC7 (Fase 2)" en la sección 1.)*
 - **Storage:** no se modificó. El catálogo no forma parte del estado persistido del evento y no se implementó caché, así que `ServicioPersistenciaEvento` y `js/utils/storage.js` quedan sin cambios.
 
 ### 3. Issues respondidas y su resolución
@@ -219,7 +241,7 @@ Issues reportadas por la Tester QA/JS a partir del Lighthouse baseline (Test Cas
 
 | Issue | Hallazgo | Resolución |
 | --- | --- | --- |
-| [#143](https://github.com/carolabenvenuto-uces/planit/issues/143) | Imágenes del catálogo de 1344×655 px (145–194 KiB) mostradas a 216×105 px. | Versiones de 450×219 px en JPEG calidad 75 (`catalogo-*-450w.jpg`, 20–25 KiB cada una, unos 430 KiB menos en total), referenciadas desde `api/proveedores.json` y desde el fallback, con `width`/`height` reales y `loading="lazy"`. Los originales del mockup no se modificaron. |
+| [#143](https://github.com/carolabenvenuto-uces/planit/issues/143) | Imágenes del catálogo de 1344×655 px (145–194 KiB) mostradas a 216×105 px. | Versiones de 450×219 px en JPEG calidad 75 (`catalogo-*-450w.jpg`, 20–25 KiB cada una, unos 430 KiB menos en total), referenciadas desde `api/proveedores.json` y desde el fallback, con `width`/`height` reales y `loading="lazy"`. Los originales del mockup no se modificaron. **RC5 (#161):** las imágenes de producción se movieron a `assets/img/` (`RUTA_IMAGENES_CATALOGO = "../assets/img/"`, relativa a `js/script.js`): las `catalogo-*-450w.jpg` viven solo ahí, y las originales que usa el modal (`obtenerImagenModal()`) se copiaron allí y siguen en `docs/01-mockup/actividad-obligatoria-2/` solo como documentación del mockup. |
 | [#144](https://github.com/carolabenvenuto-uces/planit/issues/144) | El nombre accesible de "Sumar al Evento" no empieza con el texto visible (WCAG 2.5.3). | `aria-label="Sumar al Evento: <proveedor>"` en las tarjetas generadas desde el JSON. |
 | [#141](https://github.com/carolabenvenuto-uces/planit/issues/141) | Falta `<meta name="description">` en `index.html`. | Se agregó la meta description en el `<head>`. |
 

@@ -25,8 +25,10 @@
         Ya nada se arma desde el marcado: crearEventoInicial() toma los datos generales
         del #form-evento y el presupuesto y los invitados de DATOS_SEMILLA, y
         construirCatalogo() pide el catálogo a ApiService (fetch de api/proveedores.json,
-        respondido por el stub de más abajo). Las filas data-item, las tarjetas
-        data-proveedor y las filas de #lista-invitados solo son el estado previo a esa
+        respondido por el stub de más abajo, que es la única fuente de proveedores del
+        runner: RC7, Fase 2). #contenedor-catalogo y #categoria-catalogo arrancan vacíos
+        (solo la opción "Todas"): las tarjetas y las categorías salen siempre del JSON.
+        Las filas data-item y las de #lista-invitados solo son el estado previo a la
         carga: el controlador las reemplaza al renderizar. Los canvas #grafico-presupuesto
         y #grafico-catalogo, con sus avisos #aviso-grafico-*, son los de Chart.js (PR #149).
         No incluye el Modal de detalle ni el Toast de
@@ -98,9 +100,6 @@
         <input id="buscar-catalogo" type="search">
         <select id="categoria-catalogo">
             <option value="" selected>Todas</option>
-            <option value="Catering">Catering</option>
-            <option value="Decoración">Decoración</option>
-            <option value="Sonido">Sonido</option>
         </select>
     </form>
     <p id="contador-catalogo"></p>
@@ -109,11 +108,7 @@
         <canvas id="grafico-catalogo"></canvas>
         <p id="aviso-grafico-catalogo" hidden></p>
     </div>
-    <div id="contenedor-catalogo">
-        <div data-proveedor data-nombre="Gourmet Finger Food" data-categoria="Catering" data-precio="3500" data-unidad="pax"></div>
-        <div data-proveedor data-nombre="Flores Pilar" data-categoria="Decoración" data-precio="70000" data-unidad="base"></div>
-        <div data-proveedor data-nombre="DJ Lucas &amp; Sonido" data-categoria="Sonido" data-precio="8000" data-unidad="hora"></div>
-    </div>
+    <div id="contenedor-catalogo"></div>
 
     <form id="form-invitado">
         <input id="nombre-invitado">
@@ -153,6 +148,8 @@
     <script src="../services/ServicioPersistenciaEvento.js"></script>
     <!-- Stub de fetch para el runner (PR #147, review B1): en file:// fetch no funciona,
          así que api/proveedores.json se responde con un fixture igual al archivo real.
+         Desde RC7 (Fase 2) js/script.js no tiene datos de respaldo: si este stub fallara,
+         el catálogo quedaría vacío con el aviso de error, sin proveedores inventados.
          Los specs que necesiten otro comportamiento pueden usar spyOn(window, "fetch"). -->
     <script>
     (function () {
@@ -214,6 +211,7 @@
          por el mismo motivo que Bootstrap; el sha384 coincide con el de index.html (vendor/LEEME.md). -->
     <script src="vendor/chartjs-4.4.7/chart.umd.js"></script>
     <script src="../charts/graficoService.js"></script>
+    <script src="../utils/videoFachada.js"></script>
     <script src="../script.js"></script>
 
     <!-- Tus tests -->
@@ -223,5 +221,6 @@
     <script src="script.spec.js"></script>
     <script src="api.spec.js"></script>
     <script src="library.spec.js"></script>
+    <script src="video-fachada.spec.js"></script>
 </body>
 </html>

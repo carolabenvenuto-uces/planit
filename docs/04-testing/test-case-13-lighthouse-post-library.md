@@ -1,5 +1,136 @@
 # Test Case 13 (TC13) — Auditoría Lighthouse: Post-librería
 
+## Re-medición sobre el despliegue final (Fase 2, RC8)
+
+La corrección RC8 pide rehacer este test case sobre el **despliegue final** de la release del Segundo Parcial. La medición original (Fase 1, más abajo) dio **NO PASA en Best Practices** (92). Esta re-medición se hace sobre el sitio publicado, que incluye Chart.js y `GraficoService` (PR #149, con `GraficoService` ya corregido en la PR #180) y los fixes posteriores, y aplica el umbral de 95 a cada categoría en Desktop y en Mobile.
+
+### R.1. Información general
+
+| Campo | Valor |
+|---|---|
+| **Corrección** | RC8 ([#181](https://github.com/carolabenvenuto-uces/planit/issues/181)) · cierre de RC9 ([#171](https://github.com/carolabenvenuto-uces/planit/issues/171)) |
+| **Responsable** | Valeria Silva (@ValeriaMSilva), Tester QA/JS |
+| **Fecha de ejecución** | 29/11/2026, entre las 12:30 y las 12:32 (UTC−3) |
+| **URL auditada** | [https://carolabenvenuto-uces.github.io/planit/](https://carolabenvenuto-uces.github.io/planit/), sin `#` (`finalDisplayedUrl` idéntica en las 6 corridas) |
+| **Commit de la release** | `release/segundo-parcial` @ `95df740` (merge de la PR #180). Incluye las PR #175 (#156), #176 (#142), #177 (#145), #178 (#140), #179 (#150) y #180 (#154). |
+| **Verificación del despliegue** | `git ls-remote` confirma `origin/release/segundo-parcial` en `95df740`. El SHA-256 de `index.html`, `js/script.js`, `css/styles.css`, `css/components.css`, `css/bootstrap-overrides.css`, `js/charts/graficoService.js` y `js/utils/videoFachada.js` servidos por GitHub Pages coincide con el de la rama. Pages informó `Last-Modified: 29/11/2026 12:27:46 (UTC−3)` y `Cache-Control: max-age=600`. |
+| **Navegador** | Google Chrome 158.0.8127.38 (headless, perfil de incógnito) |
+| **Lighthouse** | 13.6.0 (CLI, mediante `npx`), la misma versión que en la medición original |
+| **Perfiles** | **Desktop** (`--preset=desktop`): 1350 px, RTT 40 ms, 10 Mbps, sin limitación de CPU. **Mobile** (perfil por defecto): Moto G Power emulado, 412 px, RTT 150 ms, 1,6 Mbps, CPU ×4. |
+| **Método** | El del spec: 3 corridas por perfil y mediana. La corrida mediana es la que tiene el Performance de la mediana; si hay empate, la de FCP más cercano a la mediana. |
+| **Corrida mediana** | Desktop: corrida 1 (Performance 99). Mobile: corrida 2 (Performance 98). |
+| **Resultado** | ✅ **PASA**: las 4 categorías superan el umbral de 95 en Desktop y en Mobile (ver R.3) |
+
+**Comando ejecutado** (3 veces por perfil, cambiando solo el sufijo de `--output-path`; para Mobile, sin `--preset`):
+
+```text
+npx -y lighthouse@13.6.0 https://carolabenvenuto-uces.github.io/planit/ \
+  --preset=desktop \
+  --output=html --output=json \
+  --output-path=./desktop-N \
+  --chrome-flags="--headless=new --incognito" --quiet
+```
+
+A diferencia de la medición original, no se pasó `--only-categories`: las 4 categorías auditadas son las mismas. Lighthouse 13.6.0 muestra además "Agentic Browsing" (2/2), que no tiene puntaje y queda fuera del umbral. Esta re-medición agrega el perfil Mobile, que la medición original no tenía.
+
+### R.2. Resultados (3 corridas por perfil)
+
+| Categoría / métrica | Desktop: mediana | Desktop: mín. | Desktop: máx. | Mobile: mediana | Mobile: mín. | Mobile: máx. |
+|---|---|---|---|---|---|---|
+| Performance | **99** | 99 | 100 | **98** | 94 | 98 |
+| Accessibility | **100** | 100 | 100 | **100** | 100 | 100 |
+| Best Practices | **100** | 100 | 100 | **100** | 100 | 100 |
+| SEO | **100** | 100 | 100 | **100** | 100 | 100 |
+| First Contentful Paint (FCP) | 0,73 s | 0,52 s | 0,77 s | 1,97 s | 1,89 s | 2,51 s |
+| Largest Contentful Paint (LCP) | 0,85 s | 0,62 s | 0,87 s | 1,97 s | 1,89 s | 2,51 s |
+| Total Blocking Time (TBT) | 0 ms | 0 ms | 0 ms | 32 ms | 20 ms | 35 ms |
+| Cumulative Layout Shift (CLS) | 0,002 | 0,002 | 0,002 | 0,000 | 0,000 | 0,001 |
+| Speed Index (SI) | 0,81 s | 0,73 s | 0,90 s | 1,97 s | 1,89 s | 2,70 s |
+
+Las medianas de las métricas se calculan por separado, así que pueden venir de corridas distintas.
+
+**Detalle de las 6 corridas** (la hora es el `fetchTime` de cada JSON):
+
+| Perfil | Corrida | Hora (UTC−3) | Perf. | Acc. | BP | SEO | FCP | LCP | TBT | CLS | SI |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Desktop | **1 (mediana)** | 12:30:39 | **99** | 100 | 100 | 100 | 0,73 s | 0,85 s | 0 ms | 0,002 | 0,90 s |
+| Desktop | 2 | 12:31:10 | 100 | 100 | 100 | 100 | 0,52 s | 0,62 s | 0 ms | 0,002 | 0,73 s |
+| Desktop | 3 | 12:31:36 | 99 | 100 | 100 | 100 | 0,77 s | 0,87 s | 0 ms | 0,002 | 0,81 s |
+| Mobile | 1 | 12:30:54 | **94** | 100 | 100 | 100 | 2,51 s | 2,51 s | 35 ms | 0,000 | 2,70 s |
+| Mobile | **2 (mediana)** | 12:31:23 | **98** | 100 | 100 | 100 | 1,97 s | 1,97 s | 32 ms | 0,001 | 1,97 s |
+| Mobile | 3 | 12:31:50 | 98 | 100 | 100 | 100 | 1,89 s | 1,89 s | 20 ms | 0,000 | 1,89 s |
+
+**Mínimo de 94 en Performance Mobile (corrida 1).** Es la única corrida que queda por debajo de 95. Su FCP fue de 2,51 s, contra 1,97 s y 1,89 s en las otras dos, y como en Mobile el FCP coincide con el LCP, también el LCP subió a 2,51 s. Accessibility, Best Practices, SEO, CLS y TBT dieron igual que en las otras corridas, y la página transfirió los mismos bytes (unos 301 KiB). La diferencia se explica por una **variación de red** en esa corrida, no por una regresión. Según el método del spec, el veredicto se toma de la mediana (98).
+
+**Comparación con la medición original (TC13, Desktop):** Performance 96 → 99, Accessibility 97 → 100, Best Practices 92 → 100, SEO 100 → 100. LCP 1,15 s → 0,85 s, CLS 0,061 → 0,002. El peso de la página bajó de 1367 KiB a **301 KiB** y las requests, de 47 a 35, porque el iframe de YouTube ya no se carga al inicio (#156). Solo quedan dos orígenes, `carolabenvenuto-uces.github.io` y `cdn.jsdelivr.net`: no hay requests a YouTube ni a Google Fonts.
+
+### R.3. Veredicto por categoría (umbral ≥ 95, mediana de 3 corridas)
+
+| Categoría | Desktop | Mobile | Veredicto |
+|---|---|---|---|
+| Performance | 99 | 98 | ✅ **PASA** |
+| Accessibility | 100 | 100 | ✅ **PASA** |
+| Best Practices | 100 | 100 | ✅ **PASA** |
+| SEO | 100 | 100 | ✅ **PASA** |
+
+**Veredicto del test case: PASA.** Ninguna auditoría con peso falla en Accessibility, Best Practices ni SEO, en ninguna de las 6 corridas. En Performance solo aparecen *insights* y oportunidades sin peso en el puntaje (sección R.4).
+
+### R.4. Diagnósticos de PageSpeed Insights citados en la corrección
+
+El docente citó un PageSpeed Insights Mobile como diagnóstico adicional. Estos datos orientaron los fixes, pero no reemplazan la auditoría Lighthouse reproducida. Esta tabla indica cómo queda cada punto en esta re-medición.
+
+| Diagnóstico (PSI Mobile del docente) | Estado actual (corrida mediana) | Por qué |
+|---|---|---|
+| **Cookies de terceros (37)**, Best Practices 77 | ✅ **Resuelto.** 0 cookies de terceros, `third-party-cookies` e `inspector-issues` aprobadas, Best Practices 100 en las 6 corridas. | Fachada de YouTube ([#156](https://github.com/carolabenvenuto-uces/planit/issues/156), PR [#175](https://github.com/carolabenvenuto-uces/planit/pull/175)): el iframe se crea recién cuando el usuario pide el video. También desapareció el 404 de `favicon.ico` ([#142](https://github.com/carolabenvenuto-uces/planit/issues/142), PR [#176](https://github.com/carolabenvenuto-uces/planit/pull/176)), así que `errors-in-console` aprueba. |
+| **Bloqueo de renderizado** (450 ms) | ⚠️ **Reducido, persiste.** Ahorro estimado de 110 ms en Mobile (rango de las 3 corridas: 0 a 1080 ms) y de 240 ms en Desktop (240 a 280 ms). | El `@import` de Google Fonts ya no está en la cadena (Inter local, [#145](https://github.com/carolabenvenuto-uces/planit/issues/145), PR [#177](https://github.com/carolabenvenuto-uces/planit/pull/177)). Lo que bloquea es sobre todo `bootstrap.min.css` desde jsDelivr (22,8 KB); los 4 CSS propios pesan entre 1,3 y 5,5 KB. El estimado varía mucho de una corrida a otra porque depende de la latencia del CDN. No afecta el veredicto. |
+| **Caché ineficiente** (116 KiB) | ⚠️ **Persiste, no se puede configurar desde el repositorio.** 172 KiB "ahorrables" en visitas repetidas. | GitHub Pages sirve todos los recursos con `Cache-Control: max-age=600` (10 minutos) y no permite cambiar los encabezados desde el repo. El número sube respecto del PSI porque ahora son propios recursos que antes servían terceros: la fuente Inter (48 KB, #145) y la miniatura del video (20 KB, #156). |
+| **Fuentes** (10 ms) | ✅ **Resuelto.** `font-display-insight` aprobada en las 6 corridas. | Inter local con `font-display` ([#145](https://github.com/carolabenvenuto-uces/planit/issues/145), PR [#177](https://github.com/carolabenvenuto-uces/planit/pull/177)). La fuente Roboto del iframe de YouTube ya no se carga (#156, PR #175). |
+| **Imágenes** (36 KiB) | ⚠️ **Reducido, persiste.** 18 KiB en Mobile y 55 KiB en Desktop. | Las 3 imágenes del catálogo (`catalogo-*-450w.jpg`, 21 a 25 KB) son JPG y se muestran más chicas que su tamaño real. La mejora grande ya se hizo en [#143](https://github.com/carolabenvenuto-uces/planit/issues/143) (PR #147: de 485 KiB a 55 KiB). Ver la observación O1. |
+| **Árbol de dependencias de red** | ℹ️ **Informativo.** Cadena crítica de 272 ms en la corrida mediana Mobile (rango de las 6 corridas: 272 a 943 ms). | La cadena es `index.html` → `bootstrap.min.css` (jsDelivr). Ya no tiene el salto `styles.css` → Google Fonts CSS → fuente (#145, PR #177). |
+
+### R.5. Observaciones (mejoras opcionales, no son fallas)
+
+Ninguna afecta el veredicto: son oportunidades de Performance sin peso en el puntaje, que ya supera 95 en los dos perfiles.
+
+| # | Observación | Mejora posible |
+|---|---|---|
+| O1 | Imágenes del catálogo en JPG, más grandes que su tamaño mostrado (18 a 55 KiB) | Servirlas en WebP o AVIF y agregar `srcset` y `sizes` con una variante más chica para Mobile. |
+| O2 | `bootstrap.min.css` bloquea el renderizado desde jsDelivr | Cargarlo sin bloquear (por ejemplo con `media="print"` y `onload`) o servirlo desde el repositorio para ahorrar la conexión al CDN. |
+| O3 | `components.css` y `styles.css` sin minificar (unos 4 KiB) | Minificarlos. El proyecto no tiene proceso de *build*, así que habría que mantener una copia minificada. |
+| O4 | 26 KiB de JavaScript sin usar en `chart.umd.js` | Ya documentado en el TC13 (P4): es el costo del build UMD por CDN, una decisión de diseño de la PR #149. |
+
+### R.6. Issues de Lighthouse y su PR de fix
+
+| Issue | Hallazgo | PR de fix | Verificación en esta re-medición |
+|---|---|---|---|
+| [#140](https://github.com/carolabenvenuto-uces/planit/issues/140) | Contraste de "Marcar pendiente" y "Eliminar" | [#178](https://github.com/carolabenvenuto-uces/planit/pull/178) | `color-contrast` aprobada; Accessibility 100. |
+| [#141](https://github.com/carolabenvenuto-uces/planit/issues/141) | Falta la meta description | [#147](https://github.com/carolabenvenuto-uces/planit/pull/147) | `meta-description` aprobada; SEO 100. |
+| [#142](https://github.com/carolabenvenuto-uces/planit/issues/142) | 404 de `favicon.ico` | [#176](https://github.com/carolabenvenuto-uces/planit/pull/176) | `errors-in-console` aprobada. |
+| [#143](https://github.com/carolabenvenuto-uces/planit/issues/143) | Imágenes del catálogo sobredimensionadas | [#147](https://github.com/carolabenvenuto-uces/planit/pull/147) | Imágenes de 450 px; queda la observación O1. |
+| [#144](https://github.com/carolabenvenuto-uces/planit/issues/144) | Nombre accesible de "Sumar al Evento" | [#147](https://github.com/carolabenvenuto-uces/planit/pull/147) | `label-content-name-mismatch` aprobada. |
+| [#145](https://github.com/carolabenvenuto-uces/planit/issues/145) | Cadena de CSS que bloquea el renderizado (`@import` de Google Fonts) | [#177](https://github.com/carolabenvenuto-uces/planit/pull/177) | Sin requests a Google Fonts; `font-display-insight` aprobada. Queda Bootstrap (O2). |
+| [#150](https://github.com/carolabenvenuto-uces/planit/issues/150) | CLS del `<tfoot>` del presupuesto | [#179](https://github.com/carolabenvenuto-uces/planit/pull/179) | CLS 0,061 → 0,002 (Desktop) y 0,000 (Mobile). |
+| [#156](https://github.com/carolabenvenuto-uces/planit/issues/156) | Cookies y avisos del iframe de YouTube | [#175](https://github.com/carolabenvenuto-uces/planit/pull/175) | 0 cookies de terceros; `inspector-issues` aprobada; Best Practices 100. |
+
+La [#154](https://github.com/carolabenvenuto-uces/planit/issues/154) (`GraficoService` con canvas sin `id`, PR [#180](https://github.com/carolabenvenuto-uces/planit/pull/180)) es funcional y Lighthouse no la mide. Está incluida en el commit auditado y no agrega errores de consola.
+
+### R.7. Evidencia
+
+Reportes de la corrida mediana: Desktop [HTML](screenshots/lighthouse-despliegue-final-desktop-report.html) · [JSON](screenshots/lighthouse-despliegue-final-desktop-report.json) — Mobile [HTML](screenshots/lighthouse-despliegue-final-mobile-report.html) · [JSON](screenshots/lighthouse-despliegue-final-mobile-report.json). Las 6 corridas completas, en HTML y JSON, están en [screenshots/despliegue-final/](screenshots/despliegue-final/).
+
+| Desktop (corrida 1, mediana) | Mobile (corrida 2, mediana) |
+|---|---|
+| ![Desktop: Performance 99, Accessibility 100, Best Practices 100, SEO 100](screenshots/lighthouse-despliegue-final-desktop-summary.png) | ![Mobile: Performance 98, Accessibility 100, Best Practices 100, SEO 100](screenshots/lighthouse-despliegue-final-mobile-summary.png) |
+| ![Desktop: FCP 0,7 s, LCP 0,9 s, TBT 0 ms, CLS 0,002, SI 0,9 s](screenshots/lighthouse-despliegue-final-desktop-metrics.png) | ![Mobile: FCP 2,0 s, LCP 2,0 s, TBT 30 ms, CLS 0,001, SI 2,0 s](screenshots/lighthouse-despliegue-final-mobile-metrics.png) |
+
+Las capturas se tomaron con Playwright (Chromium, viewport de 1280 × 900) sobre el reporte HTML de cada corrida mediana. Las capturas y los reportes de la medición original se movieron, sin cambios, a [screenshots/historico/](screenshots/historico/).
+
+---
+
+## Medición original (Fase 1)
+
+> Lo que sigue es la medición original de este test case, sin cambios. Lo único que se actualizó son las rutas de las capturas y los reportes, que se movieron a `screenshots/historico/`. Sus veredictos describen el estado del sitio en esa fecha; el veredicto vigente es el de la re-medición de arriba.
+
 ## Objetivo
 
 Medir con Lighthouse el sitio publicado de PlanIT **después del merge de `feature/dev-libreria-externa-chartjs`** (PR [#149](https://github.com/carolabenvenuto-uces/planit/pull/149)). Esa PR integra **Chart.js 4.4.7** desde jsDelivr, mediante el wrapper `GraficoService` (`js/charts/graficoService.js`), con dos gráficos: la dona de gasto por categoría (Presupuesto) y las barras de proveedores por categoría (Catálogo). El resultado se compara contra el [Test Case 12 – Post-fetch](test-case-12-lighthouse-post-fetch.md) para detectar regresiones, según el plan de la sección 3 de [spec-tester-qa-segundo-parcial.md](../03-specs/segundo-parcial/spec-tester-qa-segundo-parcial.md). Es la última auditoría del parcial: refleja el sitio con todas las features integradas.
@@ -122,27 +253,27 @@ Datos de la corrida mediana (corrida 3), salvo que se indique otra cosa. Las ún
 
 ## 4. Capturas de evidencia
 
-Reportes completos de la corrida mediana: [lighthouse-post-library-report.html](screenshots/lighthouse-post-library-report.html) · [lighthouse-post-library-report.json](screenshots/lighthouse-post-library-report.json)
+Reportes completos de la corrida mediana: [lighthouse-post-library-report.html](screenshots/historico/lighthouse-post-library-report.html) · [lighthouse-post-library-report.json](screenshots/historico/lighthouse-post-library-report.json)
 
 ### Resumen
 
-![Resumen del reporte Lighthouse: Performance 96, Accessibility 97, Best Practices 92, SEO 100, con las métricas FCP 0,8 s, LCP 1,2 s, TBT 0 ms, CLS 0,061 y SI 1,0 s](screenshots/lighthouse-post-library-summary.png)
+![Resumen del reporte Lighthouse: Performance 96, Accessibility 97, Best Practices 92, SEO 100, con las métricas FCP 0,8 s, LCP 1,2 s, TBT 0 ms, CLS 0,061 y SI 1,0 s](screenshots/historico/lighthouse-post-library-summary.png)
 
 ### Performance
 
-![Categoría Performance: métricas, insights, culpables del CLS (tfoot de la tabla de presupuesto 0,059 y header-actions 0,002) y 25,8 KiB de JavaScript sin usar en chart.umd.js](screenshots/lighthouse-post-library-performance.png)
+![Categoría Performance: métricas, insights, culpables del CLS (tfoot de la tabla de presupuesto 0,059 y header-actions 0,002) y 25,8 KiB de JavaScript sin usar en chart.umd.js](screenshots/historico/lighthouse-post-library-performance.png)
 
 ### Accessibility
 
-![Categoría Accessibility: auditoría de contraste fallida con los botones Marcar pendiente y Eliminar de la tabla de invitados](screenshots/lighthouse-post-library-accessibility.png)
+![Categoría Accessibility: auditoría de contraste fallida con los botones Marcar pendiente y Eliminar de la tabla de invitados](screenshots/historico/lighthouse-post-library-accessibility.png)
 
 ### Best Practices
 
-![Categoría Best Practices: error 404 en consola por favicon.ico y aviso de cookie del iframe de YouTube](screenshots/lighthouse-post-library-best-practices.png)
+![Categoría Best Practices: error 404 en consola por favicon.ico y aviso de cookie del iframe de YouTube](screenshots/historico/lighthouse-post-library-best-practices.png)
 
 ### SEO
 
-![Categoría SEO: 100, sin auditorías fallidas](screenshots/lighthouse-post-library-seo.png)
+![Categoría SEO: 100, sin auditorías fallidas](screenshots/historico/lighthouse-post-library-seo.png)
 
 ---
 

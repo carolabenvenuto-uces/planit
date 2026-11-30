@@ -10,10 +10,11 @@
  *   las referencias de obtenerReferenciasUI(). Antes y después de cada spec se
  *   vuelve al estado inicial con restaurarEstadoInicial() (script.spec.js, que el
  *   runner carga antes), así el orden aleatorio de Jasmine no afecta el resultado
- *   y ninguna otra suite hereda un gráfico oculto o un catálogo en fallback.
+ *   y ninguna otra suite hereda un gráfico oculto o un catálogo en estado de error.
  * - Los casos unitarios de GraficoService dibujan en un canvas propio, dentro de un
  *   sandbox que se retira en afterEach. Ese canvas tiene un id que no existe en el
- *   fixture (GraficoService guarda cada gráfico por canvas.id), así no se duplican id.
+ *   fixture, así no se duplican id en el documento. GraficoService no depende del id:
+ *   busca el gráfico de cada canvas con Chart.getChart(canvas) (#154).
  * - Para contar gráficos por canvas se usa el registro de Chart.js (Chart.instances),
  *   no el estado interno de GraficoService.
  * - La red sigue simulada: el catálogo sale del stub de fetch de test-runner.html o de
@@ -25,7 +26,7 @@ describe("library.spec.js - Chart.js 4.4.7 y GraficoService", function () {
         presupuestoSinGasto: "Todavía no hay gasto para mostrar en el gráfico.",
         presupuestoInvalido: "El gráfico se muestra cuando las cantidades y el descuento son válidos.",
         catalogoFiltroVacio: "No hay proveedores para graficar con este filtro.",
-        catalogoFallback: "El gráfico estará disponible cuando se cargue el catálogo actualizado.",
+        catalogoError: "El gráfico estará disponible cuando se cargue el catálogo.",
         catalogoCargando: "Cargando el gráfico del catálogo…",
         chartNoDisponible: "El gráfico no está disponible: no se pudo cargar la librería Chart.js."
     });
@@ -39,7 +40,7 @@ describe("library.spec.js - Chart.js 4.4.7 y GraficoService", function () {
 
     afterEach(async function () {
         if (sandbox) {
-            GraficoService.destruir(sandbox.querySelector("canvas"));
+            sandbox.querySelectorAll("canvas").forEach((canvas) => GraficoService.destruir(canvas));
             sandbox.remove();
             sandbox = null;
         }
@@ -285,7 +286,7 @@ describe("library.spec.js - Chart.js 4.4.7 y GraficoService", function () {
         expectGraficoVisible(ui.graficoCatalogo, ui.avisoGraficoCatalogo);
     });
 
-    it("LIB-06: el gráfico de barras recibe exactamente el resumen de ApiService.resumirCatalogo() y sigue al catálogo en filtros, carga y fallback", async function () {
+    it("LIB-06: el gráfico de barras recibe exactamente el resumen de ApiService.resumirCatalogo() y sigue al catálogo en filtros, carga y error de carga", async function () {
         const canvas = ui.graficoCatalogo;
         const aviso = ui.avisoGraficoCatalogo;
         spyOn(ApiService, "resumirCatalogo").and.callThrough();
@@ -333,12 +334,13 @@ describe("library.spec.js - Chart.js 4.4.7 y GraficoService", function () {
         responder(new Response("Internal Server Error", { status: 500 }));
         await carga;
 
-        // Fallback a DATOS_SEMILLA: no se grafica a partir de datos de respaldo.
+        // Error de carga (RC7): sin datos de respaldo no hay nada que graficar; el canvas muestra su aviso.
         expect(estadoApp.errorCatalogo).toBe(true);
+        expect(estadoApp.catalogo.proveedores.length).toBe(0);
         expect(console.error).toHaveBeenCalled();
-        expectAvisoVisible(canvas, aviso, MENSAJES_AVISO.catalogoFallback);
+        expectAvisoVisible(canvas, aviso, MENSAJES_AVISO.catalogoError);
         escribir(ui.buscarCatalogo, "dj");
-        expectAvisoVisible(canvas, aviso, MENSAJES_AVISO.catalogoFallback);
+        expectAvisoVisible(canvas, aviso, MENSAJES_AVISO.catalogoError);
         escribir(ui.buscarCatalogo, "");
 
         // Recuperación: una carga exitosa vuelve a mostrar el gráfico con el resumen nuevo.
@@ -349,5 +351,83 @@ describe("library.spec.js - Chart.js 4.4.7 y GraficoService", function () {
         resumen = ApiService.resumirCatalogo.calls.mostRecent().returnValue;
         expect(Chart.getChart(canvas).data.labels).toEqual(Object.keys(resumen));
         expect(Chart.getChart(canvas).data.datasets[0].data).toEqual(Object.values(resumen).map((datos) => datos.cantidad));
+    });
+
+    it("#154: dos canvas sin id mantienen cada uno su gráfico (renderizar uno no destruye el del otro)", function () {
+        const primero = montarCanvasSandbox();
+        primero.removeAttribute("id");
+        const segundo = document.createElement("canvas");
+        sandbox.append(segundo);
+        expect(primero.id).toBe("");
+        expect(segundo.id).toBe("");
+
+        const graficoA = GraficoService.renderizar(primero, configBarras([1, 2]));
+        const graficoB = GraficoService.renderizar(segundo, configBarras([3, 4]));
+        expect(Chart.getChart(primero)).toBe(graficoA);
+        expect(Chart.getChart(segundo)).toBe(graficoB);
+        expect(instanciasEn(primero)).toEqual([graficoA]);
+        expect(instanciasEn(segundo)).toEqual([graficoB]);
+
+        // Re-renderizar uno reemplaza solo su propio gráfico.
+        const graficoA2 = GraficoService.renderizar(primero, configBarras([5, 6]));
+        expect(Chart.getChart(primero)).toBe(graficoA2);
+        expect(Chart.getChart(segundo)).toBe(graficoB);
+        expect(graficoB.data.datasets[0].data).toEqual([3, 4]);
+
+        // destruir() también libera solo el canvas pedido.
+        GraficoService.destruir(segundo);
+        expect(Chart.getChart(segundo)).toBeUndefined();
+        expect(Chart.getChart(primero)).toBe(graficoA2);
+    });
+
+    it("Review #149: si Chart.js lanza al crear el gráfico, renderizar() devuelve null sin lanzar y el recálculo persiste el evento igual", function () {
+        spyOn(console, "error");
+        const chartOriginal = window.Chart;
+        // Falla antes de registrarse en Chart.js (p. ej. canvas sin contexto 2D).
+        class ChartQueLanza extends chartOriginal {
+            constructor() { throw new Error("falla simulada de Chart.js"); }
+        }
+        // Falla después de registrarse: Chart.getChart(canvas) ya devolvería una instancia a medio crear.
+        class ChartQueLanzaRegistrado extends chartOriginal {
+            constructor(canvas, config) { super(canvas, config); throw new Error("falla simulada tras registrarse"); }
+        }
+
+        const canvas = montarCanvasSandbox();
+        try {
+            [ChartQueLanza, ChartQueLanzaRegistrado].forEach((ClaseQueLanza) => {
+                window.Chart = ClaseQueLanza;
+                let resultado;
+                expect(function () { resultado = GraficoService.renderizar(canvas, configBarras([1])); })
+                    .withContext(ClaseQueLanza.name).not.toThrow();
+                expect(resultado).withContext(ClaseQueLanza.name).toBeNull();
+                // No queda una instancia a medio crear ocupando el canvas.
+                expect(chartOriginal.getChart(canvas)).withContext(ClaseQueLanza.name).toBeUndefined();
+                expect(instanciasEn(canvas).length).withContext(ClaseQueLanza.name).toBe(0);
+            });
+        } finally {
+            window.Chart = chartOriginal;
+        }
+        expect(console.error).toHaveBeenCalledTimes(2);
+        // El canvas queda libre para un gráfico válido.
+        expect(GraficoService.renderizar(canvas, configBarras([1])) instanceof Chart).toBe(true);
+
+        // Integración: el constructor lanza siempre; el controlador muestra el aviso y sigue persistiendo.
+        spyOn(estadoApp.persistencia, "guardar").and.callThrough();
+        try {
+            window.Chart = ChartQueLanza;
+            expect(function () { escribir(inputsCantidad()[0], "100"); }).not.toThrow();
+            expect(estadoApp.evento.presupuesto.calcularTotal()).toBe(510000);
+            expect(ui.totalPresupuesto.textContent).toBe(formatearMonto(510000));
+            expect(estadoApp.persistencia.guardar).toHaveBeenCalled();
+            expect(ui.graficoPresupuesto.hidden).toBe(true);
+            expect(ui.avisoGraficoPresupuesto.hidden).toBe(false);
+            expect(ui.avisoGraficoPresupuesto.textContent).toBe(MENSAJES_AVISO.chartNoDisponible);
+            expect(instanciasEn(ui.graficoPresupuesto).length).toBe(0);
+        } finally {
+            window.Chart = chartOriginal;
+        }
+
+        escribir(inputsCantidad()[0], "120");
+        expectGraficoVisible(ui.graficoPresupuesto, ui.avisoGraficoPresupuesto);
     });
 });

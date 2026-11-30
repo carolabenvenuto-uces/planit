@@ -471,7 +471,7 @@ Medianas de 3 corridas en modo Desktop, sobre [carolabenvenuto-uces.github.io/pl
 
 | TC11 – Baseline | TC12 – Post-fetch | TC13 – Post-librería |
 |---|---|---|
-| ![TC11: Performance 95, Accessibility 97, Best Practices 92, SEO 91](../../04-testing/screenshots/lighthouse-baseline-summary.png) | ![TC12: Performance 96, Accessibility 97, Best Practices 92, SEO 100](../../04-testing/screenshots/lighthouse-post-fetch-summary.png) | ![TC13: Performance 96, Accessibility 97, Best Practices 92, SEO 100](../../04-testing/screenshots/lighthouse-post-library-summary.png) |
+| ![TC11: Performance 95, Accessibility 97, Best Practices 92, SEO 91](../../04-testing/screenshots/historico/lighthouse-baseline-summary.png) | ![TC12: Performance 96, Accessibility 97, Best Practices 92, SEO 100](../../04-testing/screenshots/historico/lighthouse-post-fetch-summary.png) | ![TC13: Performance 96, Accessibility 97, Best Practices 92, SEO 100](../../04-testing/screenshots/historico/lighthouse-post-library-summary.png) |
 
 ### 4. Bugs y regresiones reportados
 
@@ -523,3 +523,59 @@ La issue sigue abierta y vigente: faltan los dos primeros criterios.
 - [x] Contribución registrada en `changelog.md` con enlaces a la PR y a la issue: entrada de la #152 en "[Release Segundo Parcial] - 2026-11-27", con el mismo texto que la PR #153 más las 4 issues nuevas.
 
 **Pendiente fuera de esta rama:** Best Practices no alcanza el umbral de 95 hasta que se corrija #142 o #156 (cualquiera de las dos alcanza), y #141, #143 y #144 pueden cerrarse por la verificación del TC12.
+
+### 6. Fase 2 - RC8: re-auditoría Lighthouse sobre el despliegue final
+
+**Corrección:** RC8 ([#181](https://github.com/carolabenvenuto-uces/planit/issues/181)): "rehacer TC11, TC12 y TC13 sobre el despliegue final y actualizar reportes, capturas, veredictos e issues". El docente había medido Best Practices 77, con 37 cookies de terceros, por debajo del umbral obligatorio de 95. Se cierra junto con RC9 ([#171](https://github.com/carolabenvenuto-uces/planit/issues/171)). Rama: `fix/tester-rc8-lighthouse-despliegue-final`, creada desde `release/segundo-parcial`.
+
+#### 6.1. Prompt utilizado
+
+Se trabajó con Claude Code en VS Code, en dos pasos. Antes de escribir veredictos, el agente se detuvo después de auditar.
+
+```text
+Estoy en la rama fix/tester-rc8-lighthouse-despliegue-final, creada desde release/segundo-parcial. Tengo que
+resolver RC8 y cerrar RC9 (#171). [...] REGLAS: NO hagas ninguna operacion de git que escriba. Solo archivos de
+mi rol (docs/04-testing/, js/test/testing-doc.md, mi spec de Tester) y las notas indicadas abajo.
+PASO 1 - Verificar el despliegue: confirma que https://carolabenvenuto-uces.github.io/planit/ sirve exactamente
+origin/release/segundo-parcial (SHA-256 de index.html, js/script.js, css/styles.css, css/components.css,
+css/bootstrap-overrides.css, js/charts/graficoService.js y js/utils/videoFachada.js). Si no coinciden, frena.
+PASO 2 - Auditoria: Lighthouse 13.6.0, Chrome headless en incognito, 3 corridas Desktop (--preset=desktop) y
+3 Mobile; mediana por Performance; los 4 puntajes, LCP, CLS, TBT, FCP, SI y los audits que fallan; estado de
+cada diagnostico de PageSpeed citado por el docente. SI ALGUNA CATEGORIA QUEDA DEBAJO DE 95: FRENA.
+PASO 3 - Documentacion (solo cuando yo confirme). PASO 4 - Entregame diff --stat, git add y texto de la PR.
+```
+
+```text
+Segui con el PASO 3 tal como lo describi, con veredicto PASA por mediana en las 4 categorias de Desktop y
+Mobile, con el metodo del spec (3 corridas, mediana). En cada TC: deja registrado el minimo de 94 en
+Performance Mobile (corrida 1) y su explicacion [...] sin cambiar el veredicto; agrega la tabla de diagnosticos
+de PageSpeed [...]; deja las mejoras opcionales (WebP/srcset, Bootstrap no bloqueante, minificar CSS) como
+observaciones, no como fallas. Copia los HTML y JSON de las 6 corridas [...]. Sin operaciones de git que escriban.
+```
+
+**Ajustes y controles manuales:**
+- Se verificó el despliegue antes de medir. `git ls-remote` confirmó que `origin/release/segundo-parcial` estaba en `95df740` (merge de la PR #180), y los SHA-256 de los 7 archivos publicados coincidieron con los de la rama.
+- La decisión de seguir al PASO 3 fue de la Tester, después de revisar los resultados del PASO 2. Hubo una corrida Mobile con Performance 94 y la mediana fue 98. Se mantuvo el método del spec (3 corridas, mediana) y el mínimo se documenta con su explicación.
+- El agente no hizo ninguna operación de git que escriba. El `git add`, el commit y la PR los hace la Tester.
+
+#### 6.2. Resultados
+
+`release/segundo-parcial` @ `95df740`, el 29/11/2026, con Lighthouse 13.6.0 y Chrome 158.0.8127.38 headless en incógnito. Mediana de 3 corridas por perfil:
+
+| Perfil | Perf. (mín.–máx.) | Acc. | BP | SEO | FCP | LCP | TBT | CLS | SI | Veredicto |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Desktop | 99 (99–100) | 100 | 100 | 100 | 0,73 s | 0,85 s | 0 ms | 0,002 | 0,81 s | ✅ PASA |
+| Mobile | 98 (94–98) | 100 | 100 | 100 | 1,97 s | 1,97 s | 32 ms | 0,000 | 1,97 s | ✅ PASA |
+
+**Veredicto del TC11, el TC12 y el TC13 sobre el despliegue final: PASA** en las 4 categorías, en Desktop y en Mobile. El mínimo de 94 en Performance Mobile (corrida 1, con FCP de 2,51 s contra 1,89 y 1,97 s en las otras dos) se debe a una variación de red, no a una regresión. Best Practices pasa de 92 a 100 por la fachada de YouTube (#156, PR #175) y el favicon (#142, PR #176). Accessibility pasa de 97 a 100 por el contraste (#140, PR #178). El CLS baja de 0,061 a 0,002 (#150, PR #179). Los diagnósticos de PageSpeed que citó el docente quedan así:
+- **Resueltos:** las cookies de terceros y las fuentes.
+- **Reducidos:** el bloqueo de renderizado (lo causa Bootstrap desde el CDN) y las imágenes.
+- **Sin solución desde el repositorio:** la caché, porque GitHub Pages fija `max-age=600`.
+
+El detalle está en la sección "Re-medición" de cada test case. Las mejoras opcionales (WebP y `srcset`, Bootstrap no bloqueante, minificar CSS) quedan como observaciones.
+
+Evidencia: `docs/04-testing/screenshots/lighthouse-despliegue-final-*` (HTML, JSON y PNG de las corridas medianas) y las 6 corridas en `docs/04-testing/screenshots/despliegue-final/`. Las capturas y los reportes de la sección 3 se movieron sin cambios a `docs/04-testing/screenshots/historico/`, y sus enlaces se actualizaron.
+
+#### 6.3. Nota sobre `GraficoService` (#154)
+
+`GraficoService` **ya no registra los gráficos por `canvas.id`**: busca el gráfico de cada canvas con `Chart.getChart(canvas)` y envuelve `new Chart()` en `try/catch` ([#154](https://github.com/carolabenvenuto-uces/planit/issues/154), PR [#180](https://github.com/carolabenvenuto-uces/planit/pull/180)). El hallazgo de la sección 1.2, en el que dos canvas sin `id` compartían la clave `""`, queda resuelto. `library.spec.js` suma 2 casos (8 en total), y `npm test` sobre `95df740` da **366 specs, 0 failures**, código de salida `0` (semillas 22483 y 56873).

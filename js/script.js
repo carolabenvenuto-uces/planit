@@ -13,10 +13,14 @@
  *
  * Renderizado 100% dinámico (RC9, RC10, RC11): index.html solo aporta los puntos
  * de montaje vacíos (#desglose-presupuesto, #contenedor-catalogo, #lista-invitados).
+ * #desglose-presupuesto trae solo una fila .fila-reserva sin datos que reserva el alto
+ * de la tabla para evitar el CLS (#150); renderFilasPresupuesto() la reemplaza.
  * Las filas de presupuesto, las tarjetas del catálogo y las filas de invitados se
  * construyen acá con createElement/textContent a partir de las instancias de
- * Presupuesto/ItemContratado, CatalogoProveedores/Proveedor y ListaInvitados/Invitado,
- * recuperadas de storage o reconstruidas con fromJSON() desde DATOS_SEMILLA.
+ * Presupuesto/ItemContratado, CatalogoProveedores/Proveedor y ListaInvitados/Invitado.
+ * El presupuesto y los invitados se recuperan de storage o se reconstruyen con fromJSON()
+ * desde DATOS_SEMILLA; el catálogo sale únicamente de api/proveedores.json vía ApiService
+ * (fuente única de datos, RC7 de la Fase 2).
  *
  * Reglas:
  *   1. Sin lógica de negocio ni cálculos: los totales, descuentos, conteos y
@@ -58,12 +62,13 @@ const MAPA_ERRORES_INVITADO = {
 const FORMATEADOR_NUMERO = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
 
 /**
- * Datos semilla del dominio, usados cuando no hay estado persistido o falla el catálogo.
+ * Datos semilla del evento de ejemplo, usados cuando no hay estado persistido.
  * Tienen exactamente la forma que producen los toJSON() de los modelos, así que
- * se convierten en instancias con Presupuesto.fromJSON(), ListaInvitados.fromJSON()
- * (vía Evento.fromJSON) y CatalogoProveedores.fromJSON(), que además los validan.
- * Reemplazan a las filas y tarjetas que antes vivían hardcodeadas en index.html
- * (observaciones RC9, RC10 y RC11 del docente).
+ * se convierten en instancias con Presupuesto.fromJSON() y ListaInvitados.fromJSON()
+ * (vía Evento.fromJSON), que además los validan. Reemplazan a las filas que antes
+ * vivían hardcodeadas en index.html (observaciones RC9 y RC11 del docente).
+ * No incluye el catálogo de proveedores: su única fuente es api/proveedores.json,
+ * consumido con fetch (RC7, Fase 2). Si esa carga falla no se muestra ningún proveedor.
  */
 const DATOS_SEMILLA = Object.freeze({
     presupuesto: {
@@ -83,13 +88,6 @@ const DATOS_SEMILLA = Object.freeze({
             { nombre: "Bautista Martínez", estado: "Confirmado" },
             { nombre: "Santiago Díaz", estado: "Pendiente" }
         ]
-    },
-    catalogo: {
-        proveedores: [
-            { nombre: "Gourmet Finger Food", categoria: "Catering", precio: 3500, unidad: "pax" },
-            { nombre: "Flores Pilar", categoria: "Decoración", precio: 70000, unidad: "base" },
-            { nombre: "DJ Lucas & Sonido", categoria: "Sonido", precio: 8000, unidad: "hora" }
-        ]
     }
 });
 
@@ -107,43 +105,18 @@ const PRESENTACION_ITEMS = Object.freeze({
 });
 
 /**
- * Metadatos de presentación de respaldo para los proveedores de la semilla.
- * Los datos del catálogo actualizado provienen del JSON.
+ * Carpeta de las imágenes del catálogo. El JSON solo trae el nombre del archivo
+ * (por ejemplo, "<proveedor>-450w.jpg"); acá se le antepone la carpeta.
+ * La ruta se resuelve relativa a este archivo (js/script.js) y no a la página que
+ * lo carga: así sirve igual desde index.html (raíz) y desde js/test/test-runner.html.
  */
-// La ruta se resuelve relativa a este archivo (js/script.js) y no a la página que
-// lo carga: así sirve igual desde index.html (raíz) y desde js/test/test-runner.html.
 const RUTA_IMAGENES_CATALOGO = document.currentScript && document.currentScript.src
-    ? new URL("../docs/01-mockup/actividad-obligatoria-2/", document.currentScript.src).href
-    : "./docs/01-mockup/actividad-obligatoria-2/";
-const PRESENTACION_PROVEEDORES = Object.freeze({
-    "Gourmet Finger Food": {
-        imagen: RUTA_IMAGENES_CATALOGO + "catalogo-gourmet-finger-food-450w.jpg",
-        alt: "Mesa de catering con bandejas de mini sándwiches y bocados en varios niveles",
-        descripcion: "Selección premium fría y caliente para recepción. Variedad para todos los gustos.",
-        capacidad: "Hasta 200 pax",
-        zona: "Zona Norte GBA",
-        duracion: "4 horas",
-        incluye: "Finger food frío y caliente, montaje y reposición"
-    },
-    "Flores Pilar": {
-        imagen: RUTA_IMAGENES_CATALOGO + "catalogo-flores-pilar-450w.jpg",
-        alt: "Centro de mesa con rosas y peonías rosadas sobre una mesa de salón de eventos",
-        descripcion: "Centros de mesa personalizados y ramo para novias con flores naturales de estación.",
-        capacidad: "1 evento por fecha",
-        zona: "Pilar",
-        duracion: "1 jornada de montaje",
-        incluye: "Centros de mesa personalizados y ramo para novias"
-    },
-    "DJ Lucas & Sonido": {
-        imagen: RUTA_IMAGENES_CATALOGO + "catalogo-dj-lucas-sonido-450w.jpg",
-        alt: "DJ con auriculares mezclando en una consola frente a una pista iluminada",
-        descripcion: "Equipamiento de audio completo de alta fidelidad, iluminación robótica y pista de baile.",
-        capacidad: "Hasta 300 personas",
-        zona: "CABA y GBA",
-        duracion: "6 horas",
-        incluye: "DJ, sonido de alta fidelidad e iluminación robótica"
-    }
-});
+    ? new URL("../assets/img/", document.currentScript.src).href
+    : "./assets/img/";
+
+/** Textos de la sección Catálogo cuando la carga falla (sin detalles técnicos, #151). */
+const MENSAJE_ERROR_CATALOGO = "No pudimos cargar el catálogo de proveedores. Revisá tu conexión e intentá de nuevo.";
+const MENSAJE_GRAFICO_CATALOGO_ERROR = "El gráfico estará disponible cuando se cargue el catálogo.";
 
 /**
  * Estado que el controlador mantiene en memoria. No contiene reglas: solo guarda
@@ -151,9 +124,9 @@ const PRESENTACION_PROVEEDORES = Object.freeze({
  */
 const estadoApp = {
     evento: null,            // Instancia de Evento (incluye Presupuesto y ListaInvitados)
-    catalogo: null,          // Instancia de CatalogoProveedores
+    catalogo: null,          // Instancia de CatalogoProveedores (vacía si la carga falló)
     tarjetasCatalogo: new Map(), // Proveedor -> nodo de la tarjeta en el DOM
-    presentacionProveedores: null,
+    presentacionProveedores: new Map(), // Proveedor -> datos de presentación recibidos del JSON
     errorCatalogo: false,
     persistencia: null       // Instancia de ServicioPersistenciaEvento (fachada)
 };
@@ -175,6 +148,12 @@ function configurarEventos() {
     // Independiente de los modelos de dominio: Modal de detalle y Toast son
     // componentes de UI del mockup, no de los 4 flujos (ver Issue #68).
     configurarComponentesBootstrap();
+
+    // Fachada del video de YouTube (Issue #156): tampoco depende de los modelos.
+    // Si js/utils/videoFachada.js no cargó, queda el enlace a YouTube del HTML.
+    if (typeof configurarFachadasVideo === "function") {
+        configurarFachadasVideo();
+    }
 
     const modelosFaltantes = obtenerModelosFaltantes();
     if (modelosFaltantes.length > 0) {
@@ -989,13 +968,21 @@ function configurarFlujoCatalogo(ui) {
 }
 
 /**
- * Inicia la carga del catálogo sin dejar promesas rechazadas sin manejar: si
- * fallara también el fallback, el error se informa en el aviso general.
+ * Inicia la carga del catálogo sin dejar promesas rechazadas sin manejar.
+ * construirCatalogo() ya resuelve los errores de carga y de procesamiento; este
+ * .catch cubre lo inesperado (por ejemplo, que falle el propio render del error):
+ * el detalle va solo a la consola y la sección nunca queda con el spinner (#151).
  * @param {Object} ui - Referencias del DOM.
  */
 function iniciarCargaCatalogo(ui) {
     construirCatalogo(ui).catch((error) => {
-        renderAvisoGlobal(ui, "No se pudo cargar el catálogo: " + error.message);
+        console.error("Error inesperado al cargar el catálogo:", error);
+        try {
+            renderErrorCatalogo(ui);
+        } catch (errorAviso) {
+            console.error("No se pudo mostrar el aviso de error del catálogo:", errorAviso);
+            if (ui.contenedorCatalogo) ui.contenedorCatalogo.replaceChildren();
+        }
     });
 }
 
@@ -1003,18 +990,82 @@ function iniciarCargaCatalogo(ui) {
 let versionCargaCatalogo = 0;
 
 /**
- * Carga el catálogo remoto o usa la semilla si ambos intentos fallan.
+ * Carga el catálogo desde api/proveedores.json (única fuente de datos, RC7) y lo
+ * renderiza. Si la carga o el procesamiento fallan (404, 500, red, timeout, JSON
+ * inválido, catálogo vacío o un error al armar las tarjetas), no se inventa ningún
+ * proveedor: se deja el catálogo vacío y se muestra el aviso con "Reintentar".
  * @param {Object} ui - Referencias del DOM.
  * @returns {Promise<void>} Finalización de la carga y el renderizado.
  */
 async function construirCatalogo(ui) {
     const version = ++versionCargaCatalogo;
+    renderCargaCatalogo(ui);
+    try {
+        const datos = await ApiService.obtenerProveedores();
+        if (version !== versionCargaCatalogo) return;
+        const catalogo = ApiService.aCatalogo(datos);
+        if (catalogo.proveedores.length === 0) {
+            throw new Error("No se pudieron convertir los proveedores del catálogo.");
+        }
+        estadoApp.catalogo = catalogo;
+        estadoApp.presentacionProveedores = obtenerPresentacionProveedores(catalogo, datos);
+        estadoApp.errorCatalogo = false;
+        if (ui.buscarCatalogo) ui.buscarCatalogo.disabled = false;
+        if (ui.categoriaCatalogo) ui.categoriaCatalogo.disabled = false;
+        renderOpcionesCategoria(ui);
+        // Sin pasar por filtrarCatalogo(): un error al renderizar debe caer en el catch.
+        const texto = ui.buscarCatalogo ? ui.buscarCatalogo.value : "";
+        const categoria = ui.categoriaCatalogo ? ui.categoriaCatalogo.value : "";
+        renderCatalogo(ui, obtenerResultadosCatalogo(texto, categoria), texto);
+    } catch (error) {
+        if (version !== versionCargaCatalogo) return;
+        // El detalle técnico (status HTTP, red, JSON) queda solo en la consola (#151).
+        console.error("No se pudo cargar el catálogo de proveedores:", error);
+        estadoApp.catalogo = new CatalogoProveedores();
+        estadoApp.presentacionProveedores = new Map();
+        estadoApp.tarjetasCatalogo.clear();
+        estadoApp.errorCatalogo = true;
+        renderErrorCatalogo(ui);
+    }
+}
+
+/**
+ * Relaciona cada Proveedor del catálogo con el registro del JSON del que salió
+ * (imagen, alt, descripción, capacidad, zona, duración e incluye). Todo dato que
+ * se muestra en la tarjeta, el modal y "Sumar al Evento" proviene de ese registro.
+ * @param {CatalogoProveedores} catalogo - Catálogo construido con ApiService.aCatalogo().
+ * @param {Object[]} datos - Registros sanitizados por ApiService.obtenerProveedores().
+ * @returns {Map<Proveedor, Object>} Datos de presentación por proveedor.
+ * @throws {Error} Si un proveedor no tiene su registro de origen.
+ */
+function obtenerPresentacionProveedores(catalogo, datos) {
+    const presentacion = new Map();
+    const datosPendientes = datos.slice();
+    catalogo.proveedores.forEach((proveedor) => {
+        const indice = datosPendientes.findIndex((dato) =>
+            dato.nombre === proveedor.nombre && dato.categoria === proveedor.categoria &&
+            dato.precio === proveedor.precio && dato.unidad === proveedor.unidad);
+        if (indice < 0) throw new Error("Faltan datos de presentación del proveedor " + proveedor.nombre);
+        const info = datosPendientes.splice(indice, 1)[0];
+        const imagen = info.imagen && /^[a-z0-9][\w.-]*$/i.test(info.imagen)
+            ? RUTA_IMAGENES_CATALOGO + info.imagen : "";
+        if (info.imagen && !imagen) console.warn("Imagen de proveedor inválida:", info.imagen);
+        presentacion.set(proveedor, { ...info, imagen });
+    });
+    return presentacion;
+}
+
+/**
+ * Estado loading: spinner en #contenedor-catalogo, controles deshabilitados y sin
+ * el gráfico de la carga anterior (p. ej. al reintentar).
+ * @param {Object} ui - Referencias del DOM.
+ */
+function renderCargaCatalogo(ui) {
     estadoApp.tarjetasCatalogo.clear();
     if (ui.buscarCatalogo) ui.buscarCatalogo.disabled = true;
     if (ui.categoriaCatalogo) ui.categoriaCatalogo.disabled = true;
     if (ui.contadorCatalogo) ui.contadorCatalogo.textContent = "";
     if (ui.catalogoVacio) ui.catalogoVacio.hidden = true;
-    // Mientras carga (p. ej. al reintentar) no debe verse el gráfico de la carga anterior.
     pintarGrafico(ui.graficoCatalogo, ui.avisoGraficoCatalogo, null, false, "Cargando el gráfico del catálogo…");
     const carga = crearElemento("div", {
         clase: "col-12",
@@ -1026,42 +1077,42 @@ async function construirCatalogo(ui) {
         document.createTextNode("Cargando proveedores…")
     );
     ui.contenedorCatalogo.replaceChildren(carga);
-    try {
-        const datos = await ApiService.obtenerProveedores();
-        if (version !== versionCargaCatalogo) return;
-        const catalogo = ApiService.aCatalogo(datos);
-        if (datos.length > 0 && catalogo.proveedores.length === 0) {
-            throw new Error("No se pudieron convertir los proveedores del catálogo.");
-        }
-        estadoApp.catalogo = catalogo;
-        estadoApp.presentacionProveedores = new Map();
-        const datosPendientes = datos.slice();
-        catalogo.proveedores.forEach((proveedor) => {
-            const indice = datosPendientes.findIndex((dato) =>
-                dato.nombre === proveedor.nombre && dato.categoria === proveedor.categoria &&
-                dato.precio === proveedor.precio && dato.unidad === proveedor.unidad);
-            if (indice < 0) throw new Error("Faltan datos de presentación del proveedor " + proveedor.nombre);
-            const info = datosPendientes.splice(indice, 1)[0];
-            const imagen = info.imagen && /^[a-z0-9][\w.-]*$/i.test(info.imagen)
-                ? RUTA_IMAGENES_CATALOGO + info.imagen : "";
-            if (info.imagen && !imagen) console.warn("Imagen de proveedor inválida:", info.imagen);
-            estadoApp.presentacionProveedores.set(proveedor, { ...info, imagen });
-        });
-        estadoApp.errorCatalogo = false;
-    } catch (error) {
-        if (version !== versionCargaCatalogo) return;
-        console.error("No se pudo cargar el catálogo actualizado:", error);
-        estadoApp.catalogo = CatalogoProveedores.fromJSON(DATOS_SEMILLA.catalogo);
-        estadoApp.presentacionProveedores = null;
-        estadoApp.errorCatalogo = true;
-    } finally {
-        if (version === versionCargaCatalogo) {
-            if (ui.buscarCatalogo) ui.buscarCatalogo.disabled = false;
-            if (ui.categoriaCatalogo) ui.categoriaCatalogo.disabled = false;
-        }
+}
+
+/**
+ * Estado error: reemplaza el spinner por un aviso amigable con el botón Reintentar,
+ * sin ninguna tarjeta ni dato de proveedores. Búsqueda y filtro quedan deshabilitados
+ * (no hay nada que buscar), el selector vuelve a "Todas" y el gráfico de barras
+ * muestra su aviso. No escribe en #aviso-app ni muestra detalles técnicos (#151).
+ * @param {Object} ui - Referencias del DOM.
+ */
+function renderErrorCatalogo(ui) {
+    const columna = crearElemento("div", { clase: "col-12" });
+    const aviso = crearElemento("div", {
+        clase: "alert alert-warning",
+        atributos: { role: "alert", "data-error-catalogo": "" }
+    });
+    const boton = crearElemento("button", {
+        clase: "btn btn-outline-primary btn-sm ms-2",
+        texto: "Reintentar",
+        atributos: { type: "button" }
+    });
+    boton.addEventListener("click", () => iniciarCargaCatalogo(ui));
+    aviso.append(document.createTextNode(MENSAJE_ERROR_CATALOGO), boton);
+    columna.append(aviso);
+    ui.contenedorCatalogo.replaceChildren(columna);
+
+    if (ui.buscarCatalogo) ui.buscarCatalogo.disabled = true;
+    if (ui.categoriaCatalogo) {
+        const opcionTodas = ui.categoriaCatalogo.querySelector('option[value=""]') ||
+            crearElemento("option", { texto: "Todas", atributos: { value: "" } });
+        ui.categoriaCatalogo.replaceChildren(opcionTodas);
+        ui.categoriaCatalogo.value = "";
+        ui.categoriaCatalogo.disabled = true;
     }
-    renderOpcionesCategoria(ui);
-    filtrarCatalogo(ui);
+    if (ui.contadorCatalogo) ui.contadorCatalogo.textContent = "";
+    if (ui.catalogoVacio) ui.catalogoVacio.hidden = true;
+    pintarGrafico(ui.graficoCatalogo, ui.avisoGraficoCatalogo, null, false, MENSAJE_GRAFICO_CATALOGO_ERROR);
 }
 
 /**
@@ -1116,50 +1167,36 @@ function filtrarCatalogo(ui) {
     try {
         renderCatalogo(ui, obtenerResultadosCatalogo(texto, categoria), texto);
     } catch (error) {
-        renderAvisoGlobal(ui, "No se pudo filtrar el catálogo: " + error.message);
+        // El detalle técnico va solo a la consola (#151).
+        console.error("No se pudo filtrar el catálogo:", error);
+        renderAvisoGlobal(ui, "No se pudo filtrar el catálogo. Intentá de nuevo.");
     }
 }
 
 /**
  * RC10: proyecta en #contenedor-catalogo las tarjetas de los Proveedor que
  * devolvió el modelo, en el mismo orden, y actualiza los estados derivados
- * (contador de resultados y mensaje de catálogo vacío).
+ * (contador de resultados y mensaje de catálogo vacío). Si la última carga
+ * falló, mantiene el aviso de error con "Reintentar" en lugar de las tarjetas.
  */
 function renderCatalogo(ui, resultados, texto) {
-    const contenido = resultados.map(obtenerTarjetaProveedor);
     if (estadoApp.errorCatalogo) {
-        const aviso = crearElemento("div", { clase: "col-12" });
-        const mensaje = crearElemento("div", {
-            clase: "alert alert-warning",
-            atributos: { role: "status" },
-            texto: "No pudimos cargar el catálogo actualizado. Te mostramos la versión guardada. "
-        });
-        const boton = crearElemento("button", {
-            clase: "btn btn-outline-primary btn-sm",
-            texto: "Reintentar",
-            atributos: { type: "button" }
-        });
-        boton.addEventListener("click", () => iniciarCargaCatalogo(ui));
-        mensaje.append(boton);
-        aviso.append(mensaje);
-        contenido.unshift(aviso);
-        // Sin carga exitosa no hay resumen: se explica la ausencia del gráfico en vez de dejar un hueco.
-        pintarGrafico(ui.graficoCatalogo, ui.avisoGraficoCatalogo, null, false,
-            "El gráfico estará disponible cuando se cargue el catálogo actualizado.");
-    } else {
-        const resumenPorCategoria = ApiService.resumirCatalogo(resultados);
-        const resumen = document.createElement("div");
-        resumen.className = "col-12 small text-muted";
-        Object.entries(resumenPorCategoria).forEach(([categoria, datos]) => {
-            const linea = document.createElement("p");
-            linea.textContent = categoria + ": " + datos.cantidad +
-                (datos.cantidad === 1 ? " proveedor" : " proveedores") + " · " +
-                formatearMonto(datos.precioMinimo) + " – " + formatearMonto(datos.precioMaximo);
-            resumen.append(linea);
-        });
-        contenido.unshift(resumen);
-        actualizarGraficoCatalogo(ui, resumenPorCategoria);
+        renderErrorCatalogo(ui);
+        return;
     }
+    const contenido = resultados.map(obtenerTarjetaProveedor);
+    const resumenPorCategoria = ApiService.resumirCatalogo(resultados);
+    const resumen = document.createElement("div");
+    resumen.className = "col-12 small text-muted";
+    Object.entries(resumenPorCategoria).forEach(([categoria, datos]) => {
+        const linea = document.createElement("p");
+        linea.textContent = categoria + ": " + datos.cantidad +
+            (datos.cantidad === 1 ? " proveedor" : " proveedores") + " · " +
+            formatearMonto(datos.precioMinimo) + " – " + formatearMonto(datos.precioMaximo);
+        resumen.append(linea);
+    });
+    contenido.unshift(resumen);
+    actualizarGraficoCatalogo(ui, resumenPorCategoria);
     ui.contenedorCatalogo.replaceChildren(...contenido);
 
     if (ui.contadorCatalogo) {
@@ -1237,9 +1274,8 @@ function obtenerImagenModal(imagen) {
  * @returns {HTMLElement} Columna de la grilla con la tarjeta.
  */
 function crearTarjetaProveedor(proveedor) {
-    const info = estadoApp.presentacionProveedores
-        ? estadoApp.presentacionProveedores.get(proveedor) || {}
-        : PRESENTACION_PROVEEDORES[proveedor.nombre] || {};
+    // Datos de presentación del mismo registro del JSON del que salió el proveedor (RC7).
+    const info = estadoApp.presentacionProveedores.get(proveedor) || {};
     const precio = formatearMonto(proveedor.precio) + " / " + proveedor.unidad;
     const detalles = [proveedor.categoria, info.capacidad, info.zona].filter(Boolean).join(" · ");
 

@@ -55,16 +55,16 @@ function reiniciarMemoriaYDOM() {
 
 /**
  * Modal de detalle, Toast y botones de las 3 tarjetas, copiados de index.html. Única
- * diferencia: data-service-image apunta a ../../docs/ porque el runner vive en js/test/
- * (con ./docs/ la imagen daría 404 y run-jasmine.js lo contaría como console.error).
+ * diferencia: data-service-image apunta a ../../assets/img/ porque el runner vive en js/test/
+ * (con ./assets/img/ la imagen daría 404 y run-jasmine.js lo contaría como console.error).
  */
 const MARCADO_COMPONENTES_BOOTSTRAP = `
     <div class="tarjetas-sandbox">
-        <button type="button" class="btn btn-outline-primary btn-ver-detalle" data-bs-toggle="modal" data-bs-target="#modalDetalleServicio" data-service-title="Gourmet Finger Food" data-service-image="../../docs/01-mockup/actividad-obligatoria-2/catalogo-gourmet-finger-food.jpg" data-service-alt="Mesa de catering con bandejas de mini sándwiches y bocados en varios niveles" data-service-description="Selección premium fría y caliente para recepción. Variedad para todos los gustos." data-service-capacidad="Hasta 200 pax" data-service-duracion="4 horas" data-service-incluye="Finger food frío y caliente, montaje y reposición" data-service-price="$3.500 / pax">Ver detalle</button>
+        <button type="button" class="btn btn-outline-primary btn-ver-detalle" data-bs-toggle="modal" data-bs-target="#modalDetalleServicio" data-service-title="Gourmet Finger Food" data-service-image="../../assets/img/catalogo-gourmet-finger-food.jpg" data-service-alt="Mesa de catering con bandejas de mini sándwiches y bocados en varios niveles" data-service-description="Selección premium fría y caliente para recepción. Variedad para todos los gustos." data-service-capacidad="Hasta 200 pax" data-service-duracion="4 horas" data-service-incluye="Finger food frío y caliente, montaje y reposición" data-service-price="$3.500 / pax">Ver detalle</button>
         <button type="button" class="btn btn-primary btn-sumar-evento" data-service-title="Gourmet Finger Food" data-service-price="$3.500 / pax">Sumar al Evento</button>
-        <button type="button" class="btn btn-outline-primary btn-ver-detalle" data-bs-toggle="modal" data-bs-target="#modalDetalleServicio" data-service-title="Flores Pilar" data-service-image="../../docs/01-mockup/actividad-obligatoria-2/catalogo-flores-pilar.jpg" data-service-alt="Centro de mesa con rosas y peonías rosadas sobre una mesa de salón de eventos" data-service-description="Centros de mesa personalizados y ramo para novias con flores naturales de estación." data-service-capacidad="1 evento por fecha" data-service-duracion="1 jornada de montaje" data-service-incluye="Centros de mesa personalizados y ramo para novias" data-service-price="$70.000 / base">Ver detalle</button>
+        <button type="button" class="btn btn-outline-primary btn-ver-detalle" data-bs-toggle="modal" data-bs-target="#modalDetalleServicio" data-service-title="Flores Pilar" data-service-image="../../assets/img/catalogo-flores-pilar.jpg" data-service-alt="Centro de mesa con rosas y peonías rosadas sobre una mesa de salón de eventos" data-service-description="Centros de mesa personalizados y ramo para novias con flores naturales de estación." data-service-capacidad="1 evento por fecha" data-service-duracion="1 jornada de montaje" data-service-incluye="Centros de mesa personalizados y ramo para novias" data-service-price="$70.000 / base">Ver detalle</button>
         <button type="button" class="btn btn-primary btn-sumar-evento" data-service-title="Flores Pilar" data-service-price="$70.000 / base">Sumar al Evento</button>
-        <button type="button" class="btn btn-outline-primary btn-ver-detalle" data-bs-toggle="modal" data-bs-target="#modalDetalleServicio" data-service-title="DJ Lucas &amp; Sonido" data-service-image="../../docs/01-mockup/actividad-obligatoria-2/catalogo-dj-lucas-sonido.jpg" data-service-alt="DJ con auriculares mezclando en una consola frente a una pista iluminada" data-service-description="Equipamiento de audio completo de alta fidelidad, iluminación robótica y pista de baile." data-service-capacidad="Hasta 300 personas" data-service-duracion="6 horas" data-service-incluye="DJ, sonido de alta fidelidad e iluminación robótica" data-service-price="$8.000 / hora">Ver detalle</button>
+        <button type="button" class="btn btn-outline-primary btn-ver-detalle" data-bs-toggle="modal" data-bs-target="#modalDetalleServicio" data-service-title="DJ Lucas &amp; Sonido" data-service-image="../../assets/img/catalogo-dj-lucas-sonido.jpg" data-service-alt="DJ con auriculares mezclando en una consola frente a una pista iluminada" data-service-description="Equipamiento de audio completo de alta fidelidad, iluminación robótica y pista de baile." data-service-capacidad="Hasta 300 personas" data-service-duracion="6 horas" data-service-incluye="DJ, sonido de alta fidelidad e iluminación robótica" data-service-price="$8.000 / hora">Ver detalle</button>
         <button type="button" class="btn btn-primary btn-sumar-evento" data-service-title="DJ Lucas &amp; Sonido" data-service-price="$8.000 / hora">Sumar al Evento</button>
     </div>
     <div class="modal fade" id="modalDetalleServicio" tabindex="-1" aria-labelledby="modalDetalleServicioTitulo" aria-hidden="true">
@@ -368,6 +368,17 @@ describe("Flujo 2: Calcular presupuesto", function () {
         expect(ui.alertaPresupuesto.textContent).toContain("dentro del presupuesto");
     });
 
+    it("debería reemplazar la fila de reserva de index.html (#150) por las filas del modelo", function () {
+        // Como en index.html: el <tbody> llega solo con la fila que reserva el alto (CLS).
+        ui.cuerpoPresupuesto.innerHTML = '<tr class="fila-reserva" aria-hidden="true"><td colspan="6"></td></tr>';
+
+        recalcularPresupuesto(ui);
+
+        expect(ui.cuerpoPresupuesto.querySelector(".fila-reserva")).toBeNull();
+        expect(ui.cuerpoPresupuesto.querySelectorAll("tr[data-item]").length).toBe(5);
+        expect(ui.totalPresupuesto.textContent).toBe("$580.000");
+    });
+
     it("debería aplicar un descuento del 10% sobre el total", function () {
         tocarYValidar(ui.descuentoPresupuesto, "10");
 
@@ -425,6 +436,35 @@ describe("Flujo 3: Buscar en catálogo (REG-03: catálogo cargado por ApiService
         expect(window.fetch).toHaveBeenCalledOnceWith("api/proveedores.json", jasmine.any(Object));
         expect(estadoApp.errorCatalogo).toBe(false);
         expect(ui.contadorCatalogo.textContent).toBe("3 proveedores encontrados");
+        // RC7: las tarjetas son exactamente los registros que devolvió el fetch.
+        const nombres = Array.from(ui.contenedorCatalogo.querySelectorAll("[data-proveedor]"), (t) => t.dataset.nombre);
+        expect(nombres).toEqual(CATALOGO_API_FLUJO_3.proveedores.map((p) => p.nombre));
+    });
+
+    it("REG-03 (RC7): con la API caída no debería mostrar ningún proveedor; búsqueda y filtro quedan deshabilitados y el aviso ofrece Reintentar", async function () {
+        spyOn(console, "error");
+        window.fetch.and.callFake(() => Promise.resolve(new Response("Internal Server Error", { status: 500 })));
+
+        await construirCatalogo(ui);
+
+        expect(estadoApp.errorCatalogo).toBe(true);
+        expect(ui.contenedorCatalogo.querySelectorAll("[data-proveedor]").length).toBe(0);
+        expect(ui.contenedorCatalogo.querySelector(".spinner-border")).toBeNull();
+        const aviso = ui.contenedorCatalogo.querySelector("[data-error-catalogo]");
+        expect(aviso).not.toBeNull();
+        expect(aviso.textContent).toContain(MENSAJE_ERROR_CATALOGO);
+        expect(aviso.textContent).not.toMatch(/500|HTTP|status|Error/);
+        expect(aviso.querySelector("button").textContent).toBe("Reintentar");
+        expect(ui.buscarCatalogo.disabled).toBe(true);
+        expect(ui.categoriaCatalogo.disabled).toBe(true);
+        expect(ui.contadorCatalogo.textContent).toBe("");
+        expect(ui.avisoApp.hidden).toBe(true);
+        expect(console.error).toHaveBeenCalledWith("No se pudo cargar el catálogo de proveedores:", jasmine.any(Error));
+
+        // Una búsqueda programática no hace aparecer proveedores.
+        tocarYValidar(ui.buscarCatalogo, "flores");
+        expect(ui.contenedorCatalogo.querySelectorAll("[data-proveedor]").length).toBe(0);
+        expect(ui.contenedorCatalogo.querySelector("[data-error-catalogo]")).not.toBeNull();
     });
 
     it("debería filtrar por texto (nombre)", function () {
