@@ -44,16 +44,36 @@ Cambios requeridos en el proyecto:
 
 ---
 
-**Antes (Vanilla JS):** [`js/api/apiService.js`, líneas 49 a 53](https://github.com/carolabenvenuto-uces/planit/blob/b7760dbaab9bbad4c7dd8e441f132020f88a7f28/js/api/apiService.js#L49-L53) (`obtenerProveedores`). El cliente pide un archivo estático completo y valida la estructura en el navegador:
+**Antes (Vanilla JS):** [`js/api/apiService.js`, líneas 49 a 75](https://github.com/carolabenvenuto-uces/planit/blob/b7760dbaab9bbad4c7dd8e441f132020f88a7f28/js/api/apiService.js#L49-L75) (`obtenerProveedores`). El cliente pide un archivo estático completo y valida, filtra y sanitiza los datos en el navegador:
 
 ```javascript
-async obtenerProveedores() {
-    const datos = await this.fetchData("api/proveedores.json");
-    if (!datos || datos.version !== 1 || !Array.isArray(datos.proveedores)) {
-        throw new Error("La estructura del catálogo de proveedores es inválida.");
-    }
-    // ... filtrado de proveedores inválidos y sanitización ...
-}
+    async obtenerProveedores() {
+        const datos = await this.fetchData("api/proveedores.json");
+        if (!datos || datos.version !== 1 || !Array.isArray(datos.proveedores)) {
+            throw new Error("La estructura del catálogo de proveedores es inválida.");
+        }
+        const proveedores = datos.proveedores.filter((dato) => {
+            if (this.validarProveedor(dato)) return true;
+            console.warn("Se descartó un proveedor inválido:", dato);
+            return false;
+        }).map((dato) => ({
+            nombre: this.sanitizarTexto(dato.nombre),
+            categoria: this.sanitizarTexto(dato.categoria),
+            precio: Validador.convertirANumero(dato.precio),
+            unidad: this.sanitizarTexto(dato.unidad),
+            imagen: this.sanitizarTexto(dato.imagen),
+            alt: this.sanitizarTexto(dato.alt),
+            descripcion: this.sanitizarTexto(dato.descripcion),
+            capacidad: this.sanitizarTexto(dato.capacidad),
+            zona: this.sanitizarTexto(dato.zona),
+            duracion: this.sanitizarTexto(dato.duracion),
+            incluye: this.sanitizarTexto(dato.incluye)
+        }));
+        if (proveedores.length === 0) {
+            throw new Error("El catálogo no contiene proveedores válidos.");
+        }
+        return proveedores;
+    },
 ```
 
 El archivo `api/proveedores.json` lo sirve GitHub Pages tal cual: no hay código de servidor, y los filtros por categoría y precio se aplican después, en el cliente.
