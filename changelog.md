@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- [feature/anexo-frameworks-node-js-matricula-158686-mesa-660092] feature/anexo-frameworks-node-js-matricula-158686-mesa-660092: [Programación Web I][MESA N°660092][N°Matrícula 158686]Examen Final PR: [#194](https://github.com/carolabenvenuto-uces/planit/pull/194) - @carolabenvenuto-uces (Examen Final)
+
 ## [Release Segundo Parcial] - 2026-11-27
 
 ### Added
