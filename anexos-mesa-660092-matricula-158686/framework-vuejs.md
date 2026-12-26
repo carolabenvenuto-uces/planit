@@ -46,21 +46,31 @@ El esfuerzo estimado es moderado y puede repartirse por sección, que es justame
 
 ---
 
-**Antes (Vanilla JS):** [`js/script.js`, líneas 1276 a 1349](https://github.com/carolabenvenuto-uces/planit/blob/b7760dbaab9bbad4c7dd8e441f132020f88a7f28/js/script.js#L1276-L1349) (`crearTarjetaProveedor`). Fragmento:
+**Antes (Vanilla JS):** [`js/script.js`, líneas 1276 a 1349](https://github.com/carolabenvenuto-uces/planit/blob/b7760dbaab9bbad4c7dd8e441f132020f88a7f28/js/script.js#L1276-L1349) (`crearTarjetaProveedor`):
 
 ```javascript
 function crearTarjetaProveedor(proveedor) {
+    // Datos de presentación del mismo registro del JSON del que salió el proveedor (RC7).
     const info = estadoApp.presentacionProveedores.get(proveedor) || {};
     const precio = formatearMonto(proveedor.precio) + " / " + proveedor.unidad;
     const detalles = [proveedor.categoria, info.capacidad, info.zona].filter(Boolean).join(" · ");
 
-    const columna = crearElemento("div", { clase: "col-12 col-md-4", atributos: { /* data-* */ } });
+    const columna = crearElemento("div", {
+        clase: "col-12 col-md-4",
+        atributos: {
+            "data-proveedor": "",
+            "data-nombre": proveedor.nombre,
+            "data-categoria": proveedor.categoria
+        }
+    });
     const tarjeta = crearElemento("article", { clase: "card" });
+
     if (info.imagen) {
         tarjeta.append(crearElemento("img", {
             atributos: { src: info.imagen, alt: info.alt || "", width: "450", height: "219", loading: "lazy" }
         }));
     }
+
     const cuerpo = crearElemento("div", { clase: "card-body" });
     cuerpo.append(
         crearElemento("span", { clase: "badge text-bg-light border align-self-start mb-2", texto: proveedor.categoria }),
@@ -71,9 +81,43 @@ function crearTarjetaProveedor(proveedor) {
         crearElemento("p", { clase: "card-meta", texto: detalles }),
         crearElemento("p", { clase: "card-price", texto: precio })
     );
-    const botonSumarEvento = crearElemento("button", { /* clases, texto y atributos */ });
+
+    const botonSumarEvento = crearElemento("button", {
+        clase: "btn btn-primary btn-sumar-evento",
+        texto: "Sumar al Evento",
+        atributos: {
+            type: "button",
+            "aria-label": "Sumar al Evento: " + proveedor.nombre,
+            "data-service-title": proveedor.nombre,
+            "data-service-price": precio
+        }
+    });
     vincularBotonSumarEvento(botonSumarEvento);
-    // ... botón "Ver detalle" con 10 atributos data-service-* para el Modal ...
+
+    const acciones = crearElemento("div", { clase: "card-actions d-grid gap-2 mt-2" });
+    acciones.append(
+        crearElemento("button", {
+            clase: "btn btn-outline-primary btn-ver-detalle",
+            texto: "Ver detalle",
+            atributos: {
+                type: "button",
+                "aria-label": "Ver detalle de " + proveedor.nombre,
+                "data-bs-toggle": "modal",
+                "data-bs-target": "#modalDetalleServicio",
+                "data-service-title": proveedor.nombre,
+                "data-service-image": obtenerImagenModal(info.imagen),
+                "data-service-alt": info.alt || "",
+                "data-service-description": info.descripcion || "",
+                "data-service-details": detalles,
+                "data-service-capacidad": info.capacidad || "",
+                "data-service-duracion": info.duracion || "",
+                "data-service-incluye": info.incluye || "",
+                "data-service-price": precio
+            }
+        }),
+        botonSumarEvento
+    );
+
     cuerpo.append(acciones);
     tarjeta.append(cuerpo);
     columna.append(tarjeta);
